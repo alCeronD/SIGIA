@@ -10,29 +10,26 @@
                 <a href="<?php echo Router::createRoute(CR_DASHBOARD, CR_DASHBOARD, CR_DASHBOARD_LOWER_CASE, false, CR_DASHBOARD_LOWER_CASE); ?>"
                     class="close-btn"
                     title="Volver al dashboard">&times;</a>
-
-
             </div>
-            <!-- <div class="btnAddHeaderElement">
-                <button type="button" class="waves-effect waves-light btn" id="btnAddModalElements">+</button>
-            </div> -->
-            <!-- Botón de registro -->
-
-            <!-- El filtro -->
+            <!-- Filtro + boton de busqueda -->
             <div class="filtroHeaderElement">
                 <div class="input-field">
-                    <select id="filtroTipo">
-                        <option value="all" selected>Todos</option>
-                        <option value="devolutivo">Devolutivo</option>
-                        <option value="consumible">Consumible</option>
+                    <select id="" class="filtroTipo">
+                        <option value="" disabled selected>Tipo elemento</option>
+                        <option value="1">Todos</option>
+                        <option value="2">Devolutivo</option>
+                        <option value="3">Consumible</option>
                     </select>
-                    <label>Filtro</label>
+                    <label>Seleccione el tipo de elemento</label>
+                </div>
+                <div class="buscarHeaderElement input-field col s3">
+                    <i class="material-icons  prefix">search</i>
+                    <input id="inputBusqueda" type="text" class="validate">
+                    <label for="icon_prefix">Nombre del elemento, placa o serie</label>
+                    <!-- <input id="inputBusqueda" type="text" placeholder="Buscar elementos"> -->
                 </div>
             </div>
-            <!-- Input de búsqueda -->
-            <!-- <div class="buscarHeaderElement">
-                <input id="inputBusqueda" type="text" placeholder="Buscar elementos">
-            </div> -->
+
         </div>
         <div class="contentTableElements">
             <table class="table table-striped table-bordered table-responsive-fixed text-center align-middle" id="tableElements">

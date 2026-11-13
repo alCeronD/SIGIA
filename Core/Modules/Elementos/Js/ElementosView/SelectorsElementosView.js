@@ -1,14 +1,31 @@
-// selectores de la vista elementosView
+// selectores de la vista de elementos registrados en el sistema
 
-// objeto tipo de elementos
+/**
+ * Tipo de elementos del modulo
+ *
+ * @type {{ dev: string; consu: string; all: string; }}
+ */
 export const typeElements = {
   dev: 'devolutivo',
   consu: 'consumible',
   all: 'all',
 };
 
-export const inputBusqueda = document.querySelector('#inputBusqueda');
-export const filtroTipo = document.querySelector('#filtroTipo');
+/**
+ * Objeto con los valores para buscar elementos
+ *
+ * @type {{ tipo: tipo Del elemento; busqueda: nombre, placa o serie del elemento; page: pagina actual; }}
+ */
+export const estadoFiltros = {
+  tipo: typeElements.all,
+  busqueda: '',
+  page: 1,
+};
+
+export const urlModulo = 'dashboard.php?modulo=Elementos&controlador=Elementos&function=';
+
+export const inputBusqueda = document.querySelector('#inputBusqueda'); // input de busqueda de elemento
+export const filtroTipo = document.querySelector('.filtroTipo'); //Selector tipo de elemento, como es con materialize, me captura el selector pero con clase, no con id.
 export const tipoElementoSelect = document.querySelector('#tipoElementoSelect');
 
 export const tableElements = {
@@ -118,3 +135,14 @@ export const formsAddElement = {
 };
 
 export const formEditElement = {};
+
+/**
+ * setter para re asignar los valores al campo de busqueda
+ *
+ * @export
+ * @param {*} key - la llave del objeto, puede ser la llave busqueda o tipo
+ * @param {*} value - el valor asignar
+ */
+export function setEstadoFiltro(key, value) {
+  estadoFiltros[key] = value;
+}

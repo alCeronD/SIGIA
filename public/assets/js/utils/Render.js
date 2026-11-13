@@ -21,7 +21,6 @@ export class Render {
     this.#objBotones = { ...buttons };
     this.#actualPage = 1;
     this.#http = httpInstance || new HttpData();
-    console.log(this.#http);
   }
 
   /**

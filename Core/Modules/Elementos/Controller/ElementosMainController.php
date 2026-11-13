@@ -27,7 +27,7 @@ class ElementosMainController extends ConfigController
     "js" => [
       "elementosMainView" => ['ElementosMain.js'],
       "elementosView" => [
-        'ElmView.js',
+        'ElementosView.js',
         'folder' => [
           'nameFolder' => 'ElementosView',
           'files' => ['ControllerElementosView.js', 'SelectorsElementosView.js']

@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../Helpers/Autoload.php';
-include_once realpath(BASE_PATH . '/../Config/Conn.php');
+require_once realpath(BASE_PATH . '/../Config/Conn.php');
 
 
 #Clase crud para crear toda la estructura general de consultas.
@@ -143,12 +143,13 @@ abstract class Crud
 
   /**
    * Function para retornar la cadena where del mysql
-   * @param array $datos - ['columna', 'operador', 'valor'] - con esta estructura se define el where especifico.
-   * @param array $datos - [] arreglo vacio concatena con el primary key
+   * @param mixed $datos - ['columna', 'operador', 'valor'] - con esta estructura se define el where especifico.
+   * @param mixed $datos - [] arreglo vacio concatena con el primary key
    * @return $this
    */
-  public function where(array $datos = [])
+  public function where(mixed $datos = [])
   {
+    // si enviamos un arreglo, creamos toda la estructura con normalidad, sino, un closure
     $this->lastMethod = __FUNCTION__;
     $function = "WHERE";
     if ($this->lastMethod === "where") {
@@ -176,7 +177,6 @@ abstract class Crud
       // necesito los datos, para validar que existen y asi validarlos, los operadores de comparacion
       $this->sql .= " $function $this->id = :{$this->id}";
     }
-
 
     return $this;
   }

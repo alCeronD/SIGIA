@@ -39,4 +39,11 @@ export class ApiElementosView {
       return error;
     }
   }
+
+  async getElementos() {
+    try {
+    } catch (error) {
+      return error.message;
+    }
+  }
 }

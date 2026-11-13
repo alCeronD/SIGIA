@@ -2,9 +2,6 @@
 
 class ValidateData
 {
-
-    public function __construct() {}
-
     /**
      * Función para validar los campos obligatorios esten diligenciados.
      * @param array $data - array asociativo con la información a validar

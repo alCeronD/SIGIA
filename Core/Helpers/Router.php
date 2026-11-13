@@ -38,7 +38,6 @@ class Router
       $function = $_GET['function'] ?? $_POST['function'] ?? null;
       $_SESSION['url_anterior'] = $_SERVER['HTTP_REFERER'] ?? '';
 
-
       // En caso de que no haya una ruta definida respondemos la falta de parametros
       if (!$modulo || !$controlador || !$function) {
         throw new Exception("Faltan parámetros de ejecución", HttpStatus::BAD_REQUEST);
@@ -50,7 +49,7 @@ class Router
         $rutaFile = realpath(BASE_PATH . "/../Modules/{$modulo}/Services/{$controladorFile}");
       } else {
         $controladorFile = ucfirst($controlador) . "Controller.php";
-        $rutaFile = realpath(BASE_PATH . "/../Modules/$modulo/Controller/$controladorFile");
+        $rutaFile = realpath(BASE_PATH . "/../Modules/{$modulo}/Controller/{$controladorFile}");
       }
 
       if (!is_file($rutaFile)) {
@@ -85,12 +84,6 @@ class Router
           throw new Exception($validatePermisos[CR_MESSAGE], $validatePermisos[CR_CODE_RESPONSE]);
         }
       }
-
-      // $validatePermisos = (new ValidatePermisos())->validateAccess($modulo, $function);
-      // if (!$validatePermisos['status']) {
-      //   throw new Exception($validatePermisos[CR_MESSAGE], $validatePermisos[CR_CODE_RESPONSE]);
-      // }
-
 
       // Ejecutamos la función
       $objController->$function();

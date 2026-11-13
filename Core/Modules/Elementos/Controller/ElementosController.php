@@ -3,24 +3,61 @@ require_once __DIR__ . '/../../../Helpers/Const.php';
 require_once __DIR__ . '/../../../Helpers/Autoload.php';
 
 
-class ElementosController
+class ElementosController implements CrudInterface
 {
-    private ElementosModel $modeloElemento;
-    private mysqli $conn;
+    private ElementosModel $Elementos;
+    // private mysqli $conn;
     private ValidateData $dataValidate;
-    private Regex $regex;
+    // private Regex $regex;
 
     public function __construct()
     {
-        $this->modeloElemento = new ElementosModel();
+        $this->Elementos = new ElementosModel();
         $this->dataValidate = new ValidateData();
-        $this->regex = new Regex();
+        // $this->regex = new Regex();
     }
-
-    public function renderViewElements()
+    public function getData()
     {
+        try {
+            header(CONTENT_TYPE);
+            $busqueda = $_GET['busqueda'] ? (string) trim($_GET['busqueda']) : '';
+            $tipo = $_GET['tipo'] ? (string) trim($_GET['tipo']) : '';
+            $page = $_GET['page'] ? (int) trim($_GET['page']) : 1;
 
-        return require_once __DIR__ . '/../views/elementosView.php';
+            if (empty($page)) $page = 1;
+
+            var_dump($busqueda);
+            var_dump($page);
+            var_dump($tipo);
+
+            // 1-creo paginacion con los filtros.
+            // 1.2-creo el filtro count de la tabla
+            // 2-instancio la consulta
+            // 3-creo la consulta
+            // 4-devuelvo respuesta al cliente.
+
+            $elm = $this->Elementos->getCount();
+
+            if ($tipo === 'all') {
+                //e.elm_nombre LIKE CONCAT('%', ?, '%') OR e.elm_serie LIKE CONCAT('%', ?, '%')
+                // continuamos construyendo la consulta basado en los filtros
+                $this->Elementos->where();
+            }
+        } catch (\Throwable $th) {
+            Response::responseRequest($th->getCode(), false, $th->getMessage());
+        }
+    }
+    public function save()
+    {
+        throw new \Exception('Not implemented');
+    }
+    public function delete()
+    {
+        throw new \Exception('Not implemented');
+    }
+    public function store()
+    {
+        throw new \Exception('Not implemented');
     }
     // Traer todos los elementos.
     public function getElements(int $pages = 1, String $type = 'all', bool $isBusqueda = false, String $value = "")
@@ -229,7 +266,7 @@ class ElementosController
     }
 
     /**
-     * Summary of getResultValidateSerie - Función de controlador para capturar la respuesta de validar la disponibilidad de la serie digitada por el usuario, devolver respuesta al usuario, true, significa que existe el elemento en la base de datos, por ende, no debe de registrarse con esa serie, false si es false, no devolver nada.
+     * getResultValidateSerie - Función de controlador para capturar la respuesta de validar la disponibilidad de la serie digitada por el usuario, devolver respuesta al usuario, true, significa que existe el elemento en la base de datos, por ende, no debe de registrarse con esa serie, false si es false, no devolver nada.
      * @param string $serie - serie del elemento
      * @param int $codigo - Codigo del elemento
      * @param bool $isRegistrar - flag para realizar la validación, siendo un insert o un update, False si es para insert, true si es para update.
