@@ -23,25 +23,146 @@ class ElementosController implements CrudInterface
             $busqueda = $_GET['busqueda'] ? (string) trim($_GET['busqueda']) : '';
             $tipo = $_GET['tipo'] ? (string) trim($_GET['tipo']) : '';
             $page = $_GET['page'] ? (int) trim($_GET['page']) : 1;
+            $limit = (isset($_GET[CR_WORD_LIMIT])) ? (int) $_GET[CR_WORD_LIMIT] : LIMIT;
 
             if (empty($page)) $page = 1;
+            if (empty($tipo)) $tipo = 'all';
 
-            var_dump($busqueda);
-            var_dump($page);
-            var_dump($tipo);
+            // 1-extraigo cantidad de registros.
+            $this->Elementos->getCount();
 
-            // 1-creo paginacion con los filtros.
-            // 1.2-creo el filtro count de la tabla
-            // 2-instancio la consulta
-            // 3-creo la consulta
-            // 4-devuelvo respuesta al cliente.
+            $dataPrepare[CR_DATA] = [];
 
-            $elm = $this->Elementos->getCount();
+            if (!empty($busqueda)) {
+                $dataPrepare[CR_DATA]['elm_nombre'] = "%{$busqueda}%";
+                $dataPrepare[CR_DATA]['elm_serie'] = "%{$busqueda}%";
+                $dataPrepare[CR_DATA]['elm_placa'] = "%{$busqueda}%";
+                // criterios de la consulta para traer la cantidad de registos disponibles.
+                if ($tipo === 'all') {
+                    // continuamos construyendo la consulta basado en los filtros
+                    $this->Elementos->where(function ($query) use ($busqueda) {
+                        $query->orWhere(["elm_nombre", "LIKE", "{$busqueda}"])
+                            ->orWhere(["elm_serie", "LIKE", "{$busqueda}"])
+                            ->orWhere(["elm_placa", "LIKE", "{$busqueda}"]);
+                    });
+                } else {
+                    // si es consumible o devolutivo
+                    $newType =  ($tipo === 'devolutivo') ? 1 : 2;
+                    $dataPrepare[CR_DATA]['elm_cod_tp_elemento'] = "{$newType}";
+                    // guardamos el nuevo campo de filtro
+                    $this->Elementos->where(function ($query) use ($newType) {
+                        $query->orWhere(["elm_nombre", "LIKE", "{$newType}"])
+                            ->orWhere(["elm_serie", "LIKE", "{$newType}"])
+                            ->orWhere(["elm_placa", "LIKE", "{$newType}"]);
+                    })->where(['elm_cod_tp_elemento', "=", "{$newType}"]);
+                }
+            } else {
+                if ($tipo === 'consumible' || $tipo === 'devolutivo') {
+                    $newType = ($tipo === 'devolutivo') ? 1 : 2;
+                    // guardamos el nuevo campo de filtro
+                    $dataPrepare[CR_DATA]['elm_cod_tp_elemento'] = "{$newType}";
+                    $this->Elementos->where(['elm_cod_tp_elemento', "=", "{$newType}"]);
+                }
+            }
 
-            if ($tipo === 'all') {
-                //e.elm_nombre LIKE CONCAT('%', ?, '%') OR e.elm_serie LIKE CONCAT('%', ?, '%')
-                // continuamos construyendo la consulta basado en los filtros
-                $this->Elementos->where();
+            $elm = $this->Elementos->prepareSql($dataPrepare)->get()['rowCounts'];
+            // ejecutamos paginacion
+            $resultPaginate = UtilsFunctions::executePaginate($elm, $limit, $page);
+
+
+            // data prepare para ejecutar la consulta
+            $dataSql[CR_DATA] = [
+                CR_WORD_LIMIT           => $limit,
+                CR_OFFSET => (int) $resultPaginate[CR_OFFSET]
+            ];
+
+            // columnas a extraer
+            $selectElements = [
+                'e.elm_cod AS codigoElemento',
+                'e.elm_placa AS placa',
+                'e.elm_serie AS serie',
+                'e.elm_nombre AS nombreElemento',
+                'e.elm_existencia AS cantidad',
+                'e.elm_sugerencia AS sugerenciaIngresada',
+                'e.elm_observacion AS observacionElemento',
+                'e.created_at AS fechaRegistro',
+                'e.elm_ma_cod AS codMarca',
+                'ar.ar_nombre AS nombreArea',
+                'ar.ar_cod as codArea',
+                'tpE.tp_el_cod AS codTipoElemento',
+                'tpE.tp_el_nombre AS tipoElemento',
+                'tpE.tp_el_nombre AS nombreTipoElemento',
+                'es_e.est_el_cod  AS codEstadoElemento',
+                'es_e.est_nombre AS estadoElemento',
+                'tpU.nombre_tp_uni AS nombreUnidad',
+                'tpU.cod_tp_uni AS codUnidadMedida'
+            ];
+            // traer TODOS LOS ELEMENTOS basado en los filtros.
+            $elementos = $this->Elementos
+                ->select($selectElements)
+                ->from('elementos e')
+                ->innerJoin('areas ar', 'ar.ar_cod', '=', 'e.elm_area_cod')
+                ->innerJoin('tipo_elemento tpE', 'tpE.tp_el_cod', '=', 'e.elm_cod_tp_elemento')
+                ->innerJoin('tipo_unidad tpU', 'tpU.cod_tp_uni', '=', 'e.elm_uni_medida')
+                ->innerJoin('estados_elementos es_e', 'es_e.est_el_cod', '=', 'e.elm_cod_estado');
+
+            // validamos si el campo busqueda tiene informacion, significa que debe de ser una consulta con parametros Like
+            if (!empty($busqueda)) {
+                $dataSql[CR_DATA]['elm_serie'] = "%{$busqueda}%";
+                $dataSql[CR_DATA]['elm_nombre'] = "%{$busqueda}%";
+                $dataSql[CR_DATA]['elm_placa'] = "%{$busqueda}%";
+
+                // busqueda con filtros
+                $this->Elementos->where(function ($query) use ($busqueda) {
+                    $query->orWhere(["elm_nombre", "LIKE", "{$busqueda}"])
+                        ->orWhere(["elm_serie", "LIKE", "{$busqueda}"])
+                        ->orWhere(["elm_placa", "LIKE", "{$busqueda}"]);
+                });
+                if ($tipo === 'all') {
+                    $this->Elementos->orderBy('e.elm_cod', 'ASC')
+                        ->limit()
+                        ->offset();
+                } else {
+                    $typeElement = $tipo === 'devolutivo' ? 1 : 2;
+                    $dataSql[CR_DATA]['tpE_tp_el_cod'] = $typeElement; //Guardamos el valor para bindear el valor con la consulta
+                    $this->Elementos->where(['tpE.tp_el_cod', '=', "{$typeElement}"])
+                        ->orderBy('e.elm_cod', 'ASC')
+                        ->limit()
+                        ->offset();
+                }
+            } else {
+
+                if ($tipo === 'all') {
+                    $this->Elementos
+                        ->orderBy('e.created_at', 'ASC')
+                        ->limit()
+                        ->offset();
+                } else {
+                    // consumible o devolutivo
+                    $typeElement = $tipo === 'consumible' ? 2 : 1;
+                    $dataSql[CR_DATA]['tpE_tp_el_cod'] = $typeElement; //Guardamos el valor para bindear el valor con la consulta
+                    $this->Elementos->where(['tpE.tp_el_cod', '=', "{$typeElement}"])
+                        ->orderBy('e.elm_cod', 'ASC')
+                        ->limit()
+                        ->offset();
+                }
+            }
+
+            // ejecutamos la consulta y devolvemos registros
+            $elementos = $this->Elementos->prepareSql($dataSql)->get();
+
+            if (empty($elementos)) {
+                throw new Exception("No hay registros encontrados con la palabra '{$busqueda}'", HttpStatus::NOT_FOUND);
+            }
+
+            if (count($resultPaginate) > 0) {
+                $mensaje = empty($busqueda) ? CR_REGISTROS : "Coincidencias encontradas con la palabra {$busqueda}";
+                Response::responseRequest(HttpStatus::OK, true, $mensaje, [
+                    CR_TOTAL_REGISTROS => $elm,
+                    CR_PAGINA_ACTUAL => ($page > $resultPaginate[CR_TOTAL_PAGINAS]) ? $resultPaginate[CR_TOTAL_PAGINAS] : $page, //Aca devolvemos la pagina, pero cuando se borra el ultimo registro de una pagina estamos devolviendo la pagina que recibimos desde la peticion, cuando hacemos la paginacion, si la pagina ES MAYOR A LA CANTIDAD DE PAGINAS TOTALES, NO DEVOLVEMOS LA PAGINA RECIBIDA, SINO LA ULTIMA PAGINA. esto para poder renderizar de forma correcta la informacion.
+                    CR_CANTIDAD_PAGINAS => $resultPaginate[CR_TOTAL_PAGINAS],
+                    CR_DATA => $elementos
+                ]);
             }
         } catch (\Throwable $th) {
             Response::responseRequest($th->getCode(), false, $th->getMessage());

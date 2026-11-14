@@ -1,6 +1,8 @@
 <?php
-// clase para renderizar las vistas secundarias de los modulos.
 
+/**
+ * Renderizar las vistas secundarias de los modulos.
+ */
 class RenderHelper
 {
 

@@ -3,7 +3,9 @@ require_once __DIR__ . '/../Helpers/Autoload.php';
 require_once realpath(BASE_PATH . '/../Config/Conn.php');
 
 
-#Clase crud para crear toda la estructura general de consultas.
+/**
+ * crear toda la estructura general de consultas, extiende de los modelos creados
+ */
 abstract class Crud
 {
   protected $countLastMethod = 0;
@@ -159,23 +161,46 @@ abstract class Crud
       }
     }
 
-    if (!empty($datos)) {
-      $columna = $datos[0];
-      $operador = $datos[1];
-      $valor = $datos[2];
-      $columnaReference = null;
+    if (is_array($datos)) {
+      if (!empty($datos)) {
+        $columna = $datos[0];
+        $operador = $datos[1];
+        $valor = $datos[2];
+        $columnaReference = null;
 
-      $hasPoint = str_contains($columna, '.');
-      if ($hasPoint) {
-        $columnaReference = str_replace('.', '_', $columna);
+        $hasPoint = str_contains($columna, '.');
+        if ($hasPoint) {
+          $columnaReference = str_replace('.', '_', $columna);
+        } else {
+          $columnaReference = $columna;
+        }
+        $this->sql .= " $function $columna $operador :$columnaReference";
       } else {
-        $columnaReference = $columna;
-      }
-      $this->sql .= " $function $columna $operador :$columnaReference";
-    } else {
 
-      // necesito los datos, para validar que existen y asi validarlos, los operadores de comparacion
-      $this->sql .= " $function $this->id = :{$this->id}";
+        // necesito los datos, para validar que existen y asi validarlos, los operadores de comparacion
+        $this->sql .= " $function $this->id = :{$this->id}";
+      }
+    }
+
+    if (is_callable($datos)) {
+      // instanciamos la misma clase porque en este caso es estatica.
+      $subQuery = new static();
+      $subQuery->sql = ""; //Limpio la sql
+
+      // pasamos por parametro la nueva instancia estatica para asi ejecutar los procesos de la clase crud
+      $datos($subQuery);
+      $innerSql = trim($subQuery->sql);
+
+
+      $innerSql = preg_replace('/^(WHERE|AND|OR)\s+/i', '', $innerSql);
+
+      if (!empty($innerSql)) {
+        // Adjuntamos el bloque agrupado por paréntesis a la consulta principal
+        $this->sql .= " $function ($innerSql)";
+      }
+
+
+      return $this;
     }
 
     return $this;
@@ -237,6 +262,25 @@ abstract class Crud
     return $this;
   }
 
+  public function orWhere($valores = [])
+  {
+    $string = "";
+
+    $campo = $valores[0];
+    $operador = $valores[1];
+    $valor = $valores[2];
+
+    $string = " {$campo} {$operador} :{$campo},";
+    $string = trim($string, ", ");
+    // $string = "(" . $string . ")";
+
+    $this->sql .= " OR {$string}";
+
+    // var_dump($string);
+    // $this->sql .= "{$columna} IN $string";
+    return $this;
+  }
+
   /**
    * Function para crear estructura string con la condicional In seguido de los valores requeridos.
    *
@@ -284,6 +328,15 @@ abstract class Crud
     return $this;
   }
 
+  /**
+   * Inner join sql
+   *
+   * @param string $tabla - nombre de la tabla a relacionar
+   * @param string $column1 - llave primaria de la $tabla
+   * @param string $operador - operador comparativo
+   * @param string $column2 - relacion foranea de la tabla asociada
+   * @return $this
+   */
   public function innerJoin(string $tabla = '', string $column1 = '', string $operador = '', string $column2 = '')
   {
     $this->sql .= " INNER JOIN $tabla ON $column1 $operador $column2";
