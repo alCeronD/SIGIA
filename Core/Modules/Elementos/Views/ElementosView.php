@@ -33,20 +33,21 @@
         </div>
         <div class="contentTableElements">
             <table class="table table-striped table-bordered table-responsive-fixed text-center align-middle" id="tableElements">
-                <thead class="table-light">
+                <thead class="table-light" id="theaderElements">
                     <tr>
-                        <th>Placa</th>
-                        <th>Nombre</th>
-                        <th>Existencia</th>
-                        <th>Unidad de Medida</th>
-                        <th>Tipo de Elemento</th>
-                        <th>Estado</th>
-                        <th>Área</th>
-                        <th>Acciones</th>
+                        <th id="placa">Placa</th>
+                        <th id="nombreElemento">Nombre</th>
+                        <th id="cantidad">Existencia</th>
+                        <th id="nombreUnidad">Unidad de Medida</th>
+                        <th id="tipoElemento">Tipo de Elemento</th>
+                        <th id="estadoElemento">Estado</th>
+                        <th id="nombreArea">Área</th>
+                        <th id="">Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="tbodyElements">
                 </tbody>
+                <tfoot id="tfootElements"></tfoot>
             </table>
         </div>
         <div class="footerElements">

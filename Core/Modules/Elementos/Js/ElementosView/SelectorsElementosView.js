@@ -30,7 +30,9 @@ export const tipoElementoSelect = document.querySelector('#tipoElementoSelect');
 
 export const tableElements = {
   table: document.querySelector('#tableElements'),
+  header: document.querySelector('#theaderElements'),
   tbody: document.querySelector('#tbodyElements'),
+  footer: document.querySelector('#tfootElements'),
 };
 
 export const buttons = {

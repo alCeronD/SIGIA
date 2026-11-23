@@ -20,9 +20,9 @@ class ElementosController implements CrudInterface
     {
         try {
             header(CONTENT_TYPE);
-            $busqueda = $_GET['busqueda'] ? (string) trim($_GET['busqueda']) : '';
-            $tipo = $_GET['tipo'] ? (string) trim($_GET['tipo']) : '';
-            $page = $_GET['page'] ? (int) trim($_GET['page']) : 1;
+            $busqueda =  isset($_GET['busqueda']) ? (string) trim($_GET['busqueda']) : '';
+            $tipo =  isset($_GET['tipo']) ? (string) trim($_GET['tipo']) : '';
+            $page =  isset($_GET['page']) ? (int) trim($_GET['page']) : 1;
             $limit = (isset($_GET[CR_WORD_LIMIT])) ? (int) $_GET[CR_WORD_LIMIT] : LIMIT;
 
             if (empty($page)) $page = 1;
@@ -134,7 +134,7 @@ class ElementosController implements CrudInterface
 
                 if ($tipo === 'all') {
                     $this->Elementos
-                        ->orderBy('e.created_at', 'ASC')
+                        ->orderBy('e.elm_cod', 'ASC')
                         ->limit()
                         ->offset();
                 } else {

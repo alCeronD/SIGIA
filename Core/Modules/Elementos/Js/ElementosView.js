@@ -10,6 +10,7 @@ import {
 document.addEventListener('DOMContentLoaded', () => {
   let Elm = new ElementosViewController();
 
+  // Elm.init();
   // PROCESO DE BUSQUEDA DE UN ELEMENTO
   inputBusqueda.addEventListener(
     'input',
@@ -17,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
       f.preventDefault();
       let valueInput = f.target.value.trim();
       setEstadoFiltro('busqueda', valueInput);
-      Elm.getDataElements(estadoFiltros);
+      Elm.render(estadoFiltros);
     }, 500)
   );
 
@@ -35,6 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
       setEstadoFiltro('tipo', typeElements.all);
     }
 
-    Elm.getDataElements(estadoFiltros);
+    Elm.render(estadoFiltros);
   });
 });

@@ -15,6 +15,7 @@ export class ElementosViewController {
   #Categorias = {};
   #Marcas = {};
   #objSearch = {}; //objeto para guardar propiedades acerca de los filtros de busqueda.
+  #objDataPaginate = {};
   constructor() {
     this.init();
   }
@@ -22,6 +23,7 @@ export class ElementosViewController {
   // inicializar los datos con dependencias.
   async init() {
     await this.loadDependencies();
+    this.render();
   }
 
   // cargar datos
@@ -36,20 +38,54 @@ export class ElementosViewController {
     }
   }
 
-  async getDataElements(search = {}) {
+  async render(search = {}) {
     try {
-      const responseData = await this.#Render.getData(`${urlModulo}getData`, METHOD.GET, search);
-      console.log(responseData);
+      this.#objSearch = search;
+      // const dataElements = await this.getDataElements(this.#objSearch);
+      const responseData = await this.#Render.getData(
+        `${urlModulo}getData`,
+        METHOD.GET,
+        this.#objSearch
+      );
+
+      // asignamos las propiedades de la paginacion al objeto
+      let dataPaginate = {};
+      dataPaginate = {
+        totalRegistros: responseData.data.totalRegistros,
+        paginaActual: responseData.data.paginaActual,
+        cantidadPaginas: responseData.data.cantidadPaginas,
+      };
+
+      this.#Render.renderData({
+        bodyTbl: tableElements.tbody,
+        headerTable: tableElements.header,
+        data: responseData.data.data,
+      });
+      this.#objDataPaginate = dataPaginate;
+      // console.log(this.#objSearch);
+      this.#Render.renderPaginate(this.#objDataPaginate, tableElements.footer);
     } catch (error) {
       console.error(error.message);
     }
   }
 
+  // paginate(search = {}) {
+  //   this.render(search);
+  // }
+
   set objSearch(data) {
     this.#objSearch = data;
   }
 
-  objSearch() {
+  set objDataPaginate(data) {
+    this.#objDataPaginate = data;
+  }
+
+  get objSearch() {
     return this.#objSearch;
+  }
+
+  get objDataPaginate() {
+    return this.#objDataPaginate;
   }
 }
