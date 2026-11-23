@@ -15,7 +15,7 @@ export class ElementosViewController {
   #Categorias = {};
   #Marcas = {};
   #objSearch = {}; //objeto para guardar propiedades acerca de los filtros de busqueda.
-  #objDataPaginate = {};
+  #dataPaginate = {};
   constructor() {
     this.init();
   }
@@ -63,8 +63,8 @@ export class ElementosViewController {
         headerTable: tableElements.header,
         data: responseData.data.data,
       });
-      this.#objDataPaginate = dataPaginate;
-      this.#Render.renderPaginate(this.#objDataPaginate, tableElements.footer);
+      this.#dataPaginate = dataPaginate;
+      this.#Render.renderPaginate(this.#dataPaginate, tableElements.footer);
     } catch (error) {
       console.error(error.message);
     }
@@ -80,15 +80,15 @@ export class ElementosViewController {
     this.#objSearch = data;
   }
 
-  set objDataPaginate(data) {
-    this.#objDataPaginate = data;
+  set dataPaginate(data) {
+    this.#dataPaginate = data;
   }
 
   get objSearch() {
     return this.#objSearch;
   }
 
-  get objDataPaginate() {
-    return this.#objDataPaginate;
+  get dataPaginate() {
+    return this.#dataPaginate;
   }
 }

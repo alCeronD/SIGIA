@@ -133,6 +133,9 @@ export class Render {
    * @param {{}} [dataPaginate={}] - Objeto que contiene la informacion requerida para la paginacion como la cantidad de paginas que hay y cantidad de registros
    */
   renderPaginate(dataPaginate = {}, selector = null) {
+    // RE asigno la propiedad antes de renderizar para mantener al dia los datos de la paginacion, esto para no generar errores en el volcado de datos, No borrar, es importante.
+    this.#dataPaginate = dataPaginate;
+
     selector.innerHTML = '';
     const fragmentContainer = document.createDocumentFragment();
     const tr = document.createElement('tr');
@@ -339,7 +342,6 @@ export class Render {
     container.addEventListener('click', async (f) => {
       f.stopPropagation();
       f.preventDefault();
-
       // ejecutamos el evento para una pagina en especifico.
       if (f.target.closest('.liPaginate')) {
         let actualPageData = f.target.closest('.liPaginate')
@@ -375,6 +377,7 @@ export class Render {
           // validamos si es la última página para asi no ejecutar la peticion
           if (this.actualPage === this.#dataPaginate.cantidadPaginas) return;
           this.actualPage++;
+
           if (this.actualPage >= this.#dataPaginate.cantidadPaginas) {
             this.actualPage = this.#dataPaginate.cantidadPaginas;
           }

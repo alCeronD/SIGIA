@@ -97,14 +97,14 @@ class ElementosController implements CrudInterface
                 'tpU.nombre_tp_uni AS nombreUnidad',
                 'tpU.cod_tp_uni AS codUnidadMedida'
             ];
-            // traer TODOS LOS ELEMENTOS basado en los filtros.
+            // traer TODOS LOS ELEMENTOS basado en los filtros, dando prioridad a la tabla izquierda, es decir, la tabla ELEMENTOS.
             $elementos = $this->Elementos
                 ->select($selectElements)
                 ->from('elementos e')
-                ->innerJoin('areas ar', 'ar.ar_cod', '=', 'e.elm_area_cod')
-                ->innerJoin('tipo_elemento tpE', 'tpE.tp_el_cod', '=', 'e.elm_cod_tp_elemento')
-                ->innerJoin('tipo_unidad tpU', 'tpU.cod_tp_uni', '=', 'e.elm_uni_medida')
-                ->innerJoin('estados_elementos es_e', 'es_e.est_el_cod', '=', 'e.elm_cod_estado');
+                ->leftJoin('areas ar', 'ar.ar_cod', '=', 'e.elm_area_cod')
+                ->leftJoin('tipo_elemento tpE', 'tpE.tp_el_cod', '=', 'e.elm_cod_tp_elemento')
+                ->leftJoin('tipo_unidad tpU', 'tpU.cod_tp_uni', '=', 'e.elm_uni_medida')
+                ->leftJoin('estados_elementos es_e', 'es_e.est_el_cod', '=', 'e.elm_cod_estado');
 
             // validamos si el campo busqueda tiene informacion, significa que debe de ser una consulta con parametros Like
             if (!empty($busqueda)) {
