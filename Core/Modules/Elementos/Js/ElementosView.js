@@ -38,4 +38,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     Elm.render(estadoFiltros);
   });
+
+  Elm.paginate();
 });

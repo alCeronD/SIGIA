@@ -19,7 +19,7 @@ export const typeElements = {
 export const estadoFiltros = {
   tipo: typeElements.all,
   busqueda: '',
-  page: 1,
+  pagina: 1,
 };
 
 export const urlModulo = 'dashboard.php?modulo=Elementos&controlador=Elementos&function=';

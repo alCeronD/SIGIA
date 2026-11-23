@@ -40,8 +40,10 @@ export class ElementosViewController {
 
   async render(search = {}) {
     try {
-      this.#objSearch = search;
-      // const dataElements = await this.getDataElements(this.#objSearch);
+      this.#objSearch = {
+        ...this.#objSearch,
+        ...search,
+      };
       const responseData = await this.#Render.getData(
         `${urlModulo}getData`,
         METHOD.GET,
@@ -62,16 +64,17 @@ export class ElementosViewController {
         data: responseData.data.data,
       });
       this.#objDataPaginate = dataPaginate;
-      // console.log(this.#objSearch);
       this.#Render.renderPaginate(this.#objDataPaginate, tableElements.footer);
     } catch (error) {
       console.error(error.message);
     }
   }
 
-  // paginate(search = {}) {
-  //   this.render(search);
-  // }
+  paginate() {
+    this.#Render.executePaginate(tableElements.footer, (pageParams = {}) =>
+      this.render({ ...this.#objSearch, ...pageParams })
+    );
+  }
 
   set objSearch(data) {
     this.#objSearch = data;

@@ -22,7 +22,7 @@ class ElementosController implements CrudInterface
             header(CONTENT_TYPE);
             $busqueda =  isset($_GET['busqueda']) ? (string) trim($_GET['busqueda']) : '';
             $tipo =  isset($_GET['tipo']) ? (string) trim($_GET['tipo']) : '';
-            $page =  isset($_GET['page']) ? (int) trim($_GET['page']) : 1;
+            $page =  isset($_GET['pagina']) ? (int) trim($_GET['pagina']) : 1;
             $limit = (isset($_GET[CR_WORD_LIMIT])) ? (int) $_GET[CR_WORD_LIMIT] : LIMIT;
 
             if (empty($page)) $page = 1;
