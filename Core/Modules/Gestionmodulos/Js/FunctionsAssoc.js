@@ -75,7 +75,6 @@ const renderData = async ({ pagina = 1 } = {}) => {
   vars.dataPaginate['paginaActual'] = paginaActual;
   vars.dataPaginate['cantidadPaginas'] = vars.dataFunctions.data.cantidadPaginas;
   Funciones.actualPage = pagina;
-
   // renderizamos selects de manera dinamica al formulario de crear funcion
   if (vars.files !== null) {
     Funciones.renderSelects({

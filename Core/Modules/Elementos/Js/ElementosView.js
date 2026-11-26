@@ -1,43 +1,31 @@
-import { debounce } from '../../../../public/assets/js/utils/cases.js';
+import { debounce, openModal } from '../../../../public/assets/js/utils/cases.js';
 import { ElementosViewController } from './ElementosView/ControllerElementosView.js';
 import {
+  buttons,
   estadoFiltros,
   filtroTipo,
+  formsAddElement,
   inputBusqueda,
-  setEstadoFiltro,
+  modals,
   typeElements,
 } from './ElementosView/SelectorsElementosView.js';
 document.addEventListener('DOMContentLoaded', () => {
   let Elm = new ElementosViewController();
+  Elm.paginate();
 
-  // Elm.init();
-  // PROCESO DE BUSQUEDA DE UN ELEMENTO
-  inputBusqueda.addEventListener(
-    'input',
-    debounce((f) => {
-      f.preventDefault();
-      let valueInput = f.target.value.trim();
-      setEstadoFiltro('busqueda', valueInput);
-      Elm.render(estadoFiltros);
-    }, 500)
-  );
-
-  // PROCESO DE FILTRO DE UN ELEMENTO
-  filtroTipo.addEventListener('change', (e) => {
-    e.stopPropagation();
-    e.preventDefault();
-
-    // const selectedOption = e.target.options[e.target.selectedIndex].value.toLowerCase();
-    const selectedOption = e.target.options[e.target.selectedIndex].label.toLowerCase();
-    // console.log(e.target.options[e.target.selectedIndex].label);
-    if ([typeElements.dev, typeElements.consu].includes(selectedOption)) {
-      setEstadoFiltro('tipo', selectedOption);
-    } else {
-      setEstadoFiltro('tipo', typeElements.all);
-    }
-
-    Elm.render(estadoFiltros);
+  // button de accion para desplegar el modal de crear elemento nuevo.
+  buttons.btnAddElement.addEventListener('click', (f) => {
+    openModal(modals.addElement);
   });
 
-  Elm.paginate();
+  formsAddElement.inputs.nuevaPlacaRadio.forEach((inputRadio) => {
+    inputRadio.addEventListener('change', (e) => {
+      if (e.target.id === 'nuevaPlaca') {
+        // Inputs para nueva placa
+        viewPlacaInputs(false);
+      } else if (e.target.id === 'selectPlaca') {
+        viewPlacaInputs(true);
+      }
+    });
+  });
 });

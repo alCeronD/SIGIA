@@ -1,5 +1,5 @@
 /**
- * Utility class for manipulating localStorage without requiring instantiation.
+ * Clase para manipular localStorage sin requerir instancia.
  */
 export class StorageHelper {
   /**

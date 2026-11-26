@@ -9,6 +9,7 @@ import {
   mostrarConfirmacion,
   openModal,
   Render,
+  StorageHelper,
 } from '../../../../public/assets/js/utils/index.js';
 import { urls, tables, forms, modals, btnClose } from './SelectorsCategorias.js';
 const Categorias = new Render({

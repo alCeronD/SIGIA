@@ -10,3 +10,10 @@ ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIME
 
 ALTER TABLE `sigia`.`elementos`
 ADD INDEX `elm_nombre` (`elm_nombre`);
+
+-- INDICE A LA COLUMNA CATEGORIAS
+ALTER TABLE `elementos` ADD INDEX (`elm_categoria`);
+
+-- foreign key entre la tabla categorias y elementos.
+ALTER TABLE `elementos`
+ADD CONSTRAINT fk_cod_categoria Foreign Key (elm_categoria) REFERENCES categorias (ca_id);

@@ -45,11 +45,10 @@
       }
 
       .buscarHeaderElement {
-        flex: 2;
+        width: 40%;
         display: flex;
       }
     }
-
 
   }
 

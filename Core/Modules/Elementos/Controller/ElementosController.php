@@ -178,47 +178,10 @@ class ElementosController implements CrudInterface
     }
     public function store()
     {
-        throw new \Exception('Not implemented');
-    }
-    // Traer todos los elementos.
-    public function getElements(int $pages = 1, String $type = 'all', bool $isBusqueda = false, String $value = "")
-    {
-
-        // Parámetros de paginación
-        $pagina = isset($pages) ? max(1, intval($pages)) : 1;
-        $limite = LIMIT;
-        $offset = ($pagina - 1) * LIMIT;
-
-        // Contar total de elementos para el paginador
-        if ($isBusqueda) {
-            $resultElements = $this->modeloElemento->contarElementosBusqueda($type, $value);
-        } else {
-            $resultElements = $this->modeloElemento->contarElementos($type);
+        try {
+        } catch (\Exception $th) {
+            Response::responseRequest($th->getCode(), false, $th->getMessage());
         }
-        $totalElementos = $resultElements['total'];
-        $totalPaginas = ceil($totalElementos / $limite);
-
-        // Obtener elementos paginados
-        $elementos = $this->modeloElemento->obtenerElementoPaginado($limite, $offset, $type, $isBusqueda, $value);
-
-        if (!$elementos) {
-            Response::fail('error al traer los elementos');
-        }
-
-
-        //Unifico ambos arreglos para obtener la cantidad de paginas con los elementos.
-        $elementos = array_merge(['cantidadPaginas' => $totalPaginas], $elementos);
-
-        Response::success('elementos', $elementos);
-    }
-
-    // Traer el elemento por medio de busqueda
-    public function getElement(String $value = '')
-    {
-        if (!$resultRow = $this->modeloElemento->getElementLike($value)) {
-            Response::fail('sin registros');
-        }
-        Response::success('', $resultRow);
     }
     public function getPlacas(String $value = '')
     {
@@ -231,7 +194,6 @@ class ElementosController implements CrudInterface
     //agregar elemento a la bd.
     public function addElement(array $data = [])
     {
-        validatePermisos('elementos', 'addElement');
 
         foreach ($data as $key => $value) {
 
@@ -245,29 +207,6 @@ class ElementosController implements CrudInterface
             Response::fail('error al ejecuutar proceso', $result);
         }
         Response::success('registro adicionado con exito', $result);
-    }
-
-    public function getItems(String $action = '')
-    {
-        // Obtener las áreas
-        $modeloGenerico = new ConfigModulesModel();
-        //Areas que esten activas.
-        $items = $modeloGenerico->select("SELECT * FROM $action");
-
-        $newData = [];
-
-        foreach ($items as $item) {
-            // Buscar clave *_status
-            foreach ($item as $key => $value) {
-                if (preg_match('/_status$/', $key)) {
-                    if ((int) $value === 1) {
-                        $newData[] = $item;
-                    }
-                    break;
-                }
-            }
-        }
-        Response::success("registros de: $action", $newData);
     }
 
     /**
@@ -442,59 +381,12 @@ class ElementosController implements CrudInterface
 
 //         // Esto se puede cambiar, en ves de switch case, arreglo con su calve y valor y ahí validar la información.
 //         switch ($case) {
-//             case 'elements':
-//                 $type = $_GET['type'];
-//                 $isBusqueda = (empty($_GET['isBusqueda'])) ? null : (($_GET['isBusqueda']) == "true" ? true : false);
-//                 $value = (string) (empty($_GET['value'])) ? null : $_GET['value'];
-
-
-//                 if (method_exists($elementosController, 'getElements')) {
-//                     if (!$isBusqueda) {
-//                         $elementosController->getElements(
-//                             pages: $pages,
-//                             type: $type
-//                         );
-//                     } else {
-//                         $elementosController->getElements($pages, $type, $isBusqueda, $value);
-//                     }
-//                 }
-//                 break;
-//             case 'onlyElement':
-//                 $valueInput = strtolower($_GET['valueInput']);
-//                 if (method_exists($elementosController, 'getElement')) {
-//                     $elementosController->getElement($valueInput);
-//                 }
-
-//                 break;
-
-//             case 'areas':
-
-//                 if (method_exists($elementosController, 'getItems')) {
-//                     $elementosController->getItems($case);
-//                 }
-
-//                 break;
-//             case 'categoria':
-
-//                 if (method_exists($elementosController, 'getItems')) {
-//                     $elementosController->getItems($case);
-//                 }
-
-//                 break;
-
-//             case 'marcas':
-//                 if (method_exists($elementosController, 'getItems')) {
-//                     $elementosController->getItems($case);
-//                 }
-//                 break;
-
 //             case 'placas':
 //                 if (method_exists($elementosController, 'getPlacas')) {
 //                     $elementosController->getPlacas($case);
 //                 }
 
 //                 break;
-
 
 //             case 'validateSerie':
 //                 if ($_GET['isRegistrar'] === 'true') {

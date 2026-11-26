@@ -496,17 +496,22 @@ export const createCheckboxGeneric = ({
 
 /**
  * Función para validar los campos obligatorios del formulario hayan sido diligenciados previo a su envio al backend
- *
- * @param {*} formData - new Form Data del formulario
- * @param {*} campos  - Campos opcionales en caso de que no sean obligatorios para el usuario
- * @param {*} mapForm - Objeto del formulario para validar que la información del Form Data tenga información, {"nombre del campo ": "place holder del usuario final"}
+ * @param {Object} params
+ * @param {FormData} params.formData - Instancia de FormData del formulario
+ * @param {string[]} [params.optionalFields=[]] - Nombres (name) de campos opcionales
+ * @param {Object<string, string>} [params.mapForm={}] - Diccionario { nameCampo: "Etiqueta visible" }
  * @returns {boolean}
  */
-export const validateFormData = ({ formData = null, campos = {}, mapForm = {} } = {}) => {
+export const validateFormData = ({ formData = null, optionalFields = [], mapForm = {} } = {}) => {
+  // validamos que lo que recibimos sea un formData y no otro tipo de instancia
+  if (!(formData instanceof FormData)) {
+    console.warn('validateFormData: se esperaba una instancia válida de FormData.');
+    return false;
+  }
   for (const [key, value] of formData.entries(formData)) {
     const isEmpty = !value || value.toString().trim() === '';
     // pasamos por referencia los valores opcionales.
-    const camposOpcionales = campos;
+    const camposOpcionales = optionalFields;
     if (isEmpty && !camposOpcionales.includes(key)) {
       console.log(mapForm[key]);
       initAlert(`El campo "${mapForm[key]}" debe ser diligenciado`, 'info');

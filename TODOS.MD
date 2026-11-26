@@ -44,6 +44,8 @@ Listado de TODOS generales y específicos por cada módulo.
     thrown in <b>/var/www/html/SIGIA/Core/Modules/Gestionmodulos/Controller/FuncionesController.php</b> on line <b>60</b><br />
   ```
 
+- [ ] En el modulo de **ROLES** hacer un ajuste en donde al habilitar o inhabilitar el rol no esta funcionando.
+
 - [ ] Cuando me quede sin internet el sistema no funcionaba producto de la conexion a los material icons de google, buscar una forma de evitar que el sistema se detenga cuando no haya conectividad a internet y requerir de librerias externas mediante url, una opcion es ver si podemos descargar los iconos e implementarlos en el sistema como libreria, similiar a lo que ocurre con materialize css.
 - [ ] BUSCAR UNA FORMA DE COMO GUARDAR DE MANERA ADECUADA TODOS LOS MODELOS QUE NO REQUEIREN CONTROLADORES, POR EJEMPLO EN UNA CARPETA LLAMADA MODELS DENTRO DE HELPERS.
 - [ ] Clase render - al renderizar un dato en una tabla renderizar exclusivamente el valor que esta en el id de la tabla, asi haya espacios entre ellas, si voy a cambiar la posicion de la tabla, cambiar también en donde se ubican los registros y los tds.

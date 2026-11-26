@@ -22,24 +22,10 @@ import {
   validatePlaca,
   validationRules,
 } from '../utils/regex.js';
-// import { getData, sendData } from '../utils/fetch.js';
 
-// const typeElements = {
-//   dev: 'devolutivo',
-//   consu: 'consumible',
-//   all: 'all',
-// };
 let pageElement = 1;
 let pageGlobal;
-// const previewElements = document.querySelector('#previewElements');
-// const nextElements = document.querySelector('#nextElements');
-// const inputBusqueda = document.querySelector('#inputBusqueda');
-// const tblElements = document.querySelector('#tblElements');
-// const tbodyElements = document.querySelector('#tbodyElements');
-// const filtroTipo = document.querySelector('#filtroTipo');
-// const tipoElementoSelect = document.querySelector('#tipoElementoSelect');
-// const addElementModal = instanceModal('#addElementModal', options);
-// const btnAddModalElements = document.querySelector('#btnAddModalElements');
+
 const cerrarModalBtn = document.querySelector('#cerrarModalRegistrar');
 let iBtnAddElements = createI();
 iBtnAddElements.innerText = 'add';
@@ -282,6 +268,7 @@ function resetForm(form) {
   placaAssocContent.style.display = 'none';
   tbodyPlacaResult.innerHTML = '';
 }
+
 // modal ver detalle
 const modalVerMas = instanceModal('#modalVerMas', options);
 // Modal edit.
@@ -328,292 +315,170 @@ const renderElements = async ({
   value = '',
 } = {}) => {
   try {
-    let parameters = {};
-    if (!isBusqueda && value === '') {
-      parameters = { action, pages: page, type };
-    } else {
-      parameters = { action, pages: page, type, isBusqueda, value };
-    }
+    // Boton de información.
+    btnInfo.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
 
-    const dataElements = await getData(
-      'Modules/Elementos/Controller/ElementosController.php',
-      'GET',
-      parameters
-    );
-    let data = dataElements.data.data;
-    pageGlobal = dataElements.data.cantidadPaginas;
-    tbodyElements.innerHTML = '';
-    if (pageGlobal === 0) {
-      totalPages.innerText = '';
-      tbodyElements.innerHTML = 'Sin resultados';
-      return;
-    }
+      modalVerMas.open();
 
-    if (page > pageGlobal) {
-      return;
-    }
+      const dataToTableMap = {
+        codigoElemento: 'modalPlaca',
+        serie: 'modalSerie',
+        nombreElemento: 'modalNombreElemento',
+        cantidad: 'modalCantidad',
+        tipoElemento: 'modalTipo',
+        estadoElemento: 'modalEstadoElemento',
+        nombreArea: 'modalArea',
+        observacionElemento: 'modalObservacion',
+        sugerenciaIngresada: 'modalSugerencia',
+      };
 
-    const fragmentElements = document.createDocumentFragment();
-    data.forEach((dta) => {
-      let tr = document.createElement('tr');
-      let tdPlaca = document.createElement('td');
-      let tdCantidad = document.createElement('td');
-      let tdCodigoElemento = document.createElement('td');
-      let tdEstadoElemento = document.createElement('td');
-      let tdNombreElemento = document.createElement('td');
-      let tdAreaElemento = document.createElement('td');
-      let tdUnidadMedida = document.createElement('td');
-      let tdTipoElemento = document.createElement('td');
-      let tdAcciones = document.createElement('td');
-      tdAcciones.setAttribute('class', 'accionesElements');
-      const btnInfo = createBtn('btn');
-      const btnEdit = createBtn('btn');
-      const btnDelete = createBtn('btn');
-      const btnAdd = createBtn('btn');
-      let iconInfo = createI();
-      let iconUpdate = createI();
-      let iconDelete = createI();
-      let iconAdd = createI();
-      iconUpdate.innerText = 'border_color';
-      iconInfo.innerText = 'info';
-      iconAdd.innerText = 'exposure';
-      btnInfo.appendChild(iconInfo);
-      btnInfo.setAttribute('dataPlaca', dta.codEstadoElemento);
-      btnEdit.appendChild(iconUpdate);
-      btnAdd.appendChild(iconAdd);
-
-      addClassItem(btnInfo, { infoColor: 'infoColor' });
-      addClassItem(btnDelete, { btnInactive: 'btnInactive' });
-      addClassItem(btnEdit, { cyan: 'cyan', blueGrey: 'blue-grey' });
-      addClassItem(btnAdd, { btnAddExistencia: 'btnAddExistencia' });
-      // Valido si el estado del elemento es inhabilitado le implemento otro icono.
-      if (dta.codEstadoElemento === 4) {
-        iconDelete.innerText = 'loop';
-      }
-
-      if (
-        dta.codEstadoElemento === 1 ||
-        dta.codEstadoElemento === 3 ||
-        dta.codEstadoElemento === 5
-      ) {
-        iconDelete.innerText = 'delete_sweep';
-      }
-
-      btnDelete.appendChild(iconDelete);
-      btnDelete.setAttribute('data-Cod', dta.codigoElemento);
-      btnDelete.setAttribute('data-Status', dta.codEstadoElemento);
-
-      tdPlaca.innerText = dta.placa;
-      tdCantidad.innerText = dta.cantidad;
-      tdCodigoElemento.innerText = dta.codigoElemento;
-      tdEstadoElemento.innerText = dta.estadoElemento;
-      tdNombreElemento.innerText = dta.nombreElemento;
-      tdAreaElemento.innerText = dta.nombreArea;
-      tdUnidadMedida.innerText = dta.nombreUnidad;
-      tdTipoElemento.innerText = dta.tipoElemento;
-
-      const type = dta.nombreTipoElemento.toLowerCase();
-      if (type === typeElements.consu) {
-        tdTipoElemento.setAttribute('data-type', typeElements.consu);
-      } else if (type === typeElements.dev) {
-        tdTipoElemento.setAttribute('data-type', typeElements.dev);
-      }
-
-      tdEstadoElemento.innerText = dta.estadoElemento;
-      tdAreaElemento.innerText = dta.nombreArea;
-      if (dta.cantidad <= 10 && dta.tipoElemento === 'Consumible') {
-        tdPlaca.style.color = 'white';
-        tr.style.color = '#d50000';
-        tdPlaca.style.backgroundColor = '#e57373';
-        initTooltip(
-          tdPlaca,
-          { ...tooltipOptions, margin: -25 },
-          'Elemento por agotar existencia',
-          'buttom'
-        );
-      }
-
-      if (dta.tipoElemento === 'Consumible') tdAcciones.append(btnInfo, btnEdit, btnDelete, btnAdd);
-      if (dta.tipoElemento === 'Devolutivo') tdAcciones.append(btnInfo, btnEdit, btnDelete);
-
-      tr.append(
-        tdPlaca,
-        tdNombreElemento,
-        tdCantidad,
-        tdUnidadMedida,
-        tdTipoElemento,
-        tdEstadoElemento,
-        tdAreaElemento,
-        tdAcciones
-      );
-
-      fragmentElements.appendChild(tr);
-
-      // Boton de información.
-      btnInfo.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        modalVerMas.open();
-
-        const dataToTableMap = {
-          codigoElemento: 'modalPlaca',
-          serie: 'modalSerie',
-          nombreElemento: 'modalNombreElemento',
-          cantidad: 'modalCantidad',
-          tipoElemento: 'modalTipo',
-          estadoElemento: 'modalEstadoElemento',
-          nombreArea: 'modalArea',
-          observacionElemento: 'modalObservacion',
-          sugerenciaIngresada: 'modalSugerencia',
-        };
-
-        //Creo un objeto mapeado con cada key en donde la key es el alias del resultado de la consulta y su value es el id del elemento html, valido que existe y a cada uno le implemento su información.
-        Object.entries(dataToTableMap).forEach(([dataKey, elementId]) => {
-          const cell = document.getElementById(elementId);
-          if (cell && dta[dataKey] !== undefined) {
-            if (dataKey === 'cantidad' && dta[dataKey] === 0) {
-              cell.textContent = 'Sin existencia';
-            } else {
-              cell.textContent = dta[dataKey];
-            }
+      //Creo un objeto mapeado con cada key en donde la key es el alias del resultado de la consulta y su value es el id del elemento html, valido que existe y a cada uno le implemento su información.
+      Object.entries(dataToTableMap).forEach(([dataKey, elementId]) => {
+        const cell = document.getElementById(elementId);
+        if (cell && dta[dataKey] !== undefined) {
+          if (dataKey === 'cantidad' && dta[dataKey] === 0) {
+            cell.textContent = 'Sin existencia';
+          } else {
+            cell.textContent = dta[dataKey];
           }
-        });
+        }
       });
+    });
 
-      // Botón de edición.
-      btnEdit.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        e.preventDefault();
+    // Botón de edición.
+    btnEdit.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      e.preventDefault();
 
-        modalEditarElemento.open();
+      modalEditarElemento.open();
 
-        // TODO, puedo hacerlo de mejor forma creando un objeto y ciclando el formulario, no se hace x falta de tiempo.
-        let elm_placa_editar = document.querySelector('#elm_placa_editar');
-        let elm_serie_edatar = document.querySelector('#elm_serie_editar');
-        let elm_nombre_editar = document.querySelector('#elm_nombre_editar');
-        let tp_elemento = document.querySelector('#tp_elemento');
-        let undMedida = document.querySelector('#undMedida');
-        let elm_area_cod_editar = document.querySelector('#elm_area_cod_editar');
-        let elm_marca_cod_editar = document.querySelector('#elm_marca_cod_editar');
-        let sugerenciaInputEditar = document.querySelector('#sugerenciaInputEditar');
-        let observacionInputEditar = document.querySelector('#observacionInputEditar');
-        let elm_existencia_editar = document.querySelector('#elm_existencia_editar');
-        let codElementoEditar = document.querySelector('#codElementoEditar');
-        elm_serie_edatar.value = dta.serie;
-        elm_placa_editar.value = dta.placa;
-        elm_placa_editar.readOnly = true;
-        elm_nombre_editar.value = dta.nombreElemento;
-        tp_elemento.value = dta.codTipoElemento;
-        elm_existencia_editar.value = dta.codTipoElemento === 1 ? 1 : dta.cantidad;
-        undMedida.value = dta.codUnidadMedida;
-        observacionInputEditar.value = dta.observacionElemento;
-        sugerenciaInputEditar.value = dta.sugerenciaIngresada;
-        codElementoEditar.value = dta.codigoElemento;
+      // TODO, puedo hacerlo de mejor forma creando un objeto y ciclando el formulario, no se hace x falta de tiempo.
+      let elm_placa_editar = document.querySelector('#elm_placa_editar');
+      let elm_serie_edatar = document.querySelector('#elm_serie_editar');
+      let elm_nombre_editar = document.querySelector('#elm_nombre_editar');
+      let tp_elemento = document.querySelector('#tp_elemento');
+      let undMedida = document.querySelector('#undMedida');
+      let elm_area_cod_editar = document.querySelector('#elm_area_cod_editar');
+      let elm_marca_cod_editar = document.querySelector('#elm_marca_cod_editar');
+      let sugerenciaInputEditar = document.querySelector('#sugerenciaInputEditar');
+      let observacionInputEditar = document.querySelector('#observacionInputEditar');
+      let elm_existencia_editar = document.querySelector('#elm_existencia_editar');
+      let codElementoEditar = document.querySelector('#codElementoEditar');
+      elm_serie_edatar.value = dta.serie;
+      elm_placa_editar.value = dta.placa;
+      elm_placa_editar.readOnly = true;
+      elm_nombre_editar.value = dta.nombreElemento;
+      tp_elemento.value = dta.codTipoElemento;
+      elm_existencia_editar.value = dta.codTipoElemento === 1 ? 1 : dta.cantidad;
+      undMedida.value = dta.codUnidadMedida;
+      observacionInputEditar.value = dta.observacionElemento;
+      sugerenciaInputEditar.value = dta.sugerenciaIngresada;
+      codElementoEditar.value = dta.codigoElemento;
 
-        await renderSelectAreas('areas', elm_area_cod_editar);
-        await renderSelectMarcas('marcas', elm_marca_cod_editar);
-        elm_area_cod_editar.value = dta.codArea;
-        elm_marca_cod_editar.value = dta.codMarca;
+      await renderSelectAreas('areas', elm_area_cod_editar);
+      await renderSelectMarcas('marcas', elm_marca_cod_editar);
+      elm_area_cod_editar.value = dta.codArea;
+      elm_marca_cod_editar.value = dta.codMarca;
 
-        M.FormSelect.init(tp_elemento);
-        M.FormSelect.init(undMedida);
-        M.FormSelect.init(elm_area_cod_editar);
-        M.FormSelect.init(elm_marca_cod_editar);
-      });
+      M.FormSelect.init(tp_elemento);
+      M.FormSelect.init(undMedida);
+      M.FormSelect.init(elm_area_cod_editar);
+      M.FormSelect.init(elm_marca_cod_editar);
+    });
 
-      // boton de inhabilitar elemento
-      btnDelete.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const btn = e.currentTarget;
+    // boton de inhabilitar elemento
+    btnDelete.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const btn = e.currentTarget;
 
-        // Validar que el estado del elemento sea prestado para evitar inhabilitar el elemento
-        if (parseInt(btn.dataset.status) === 3) {
-          initAlert(
-            'Este elemento no puede inhabilitarse hasta que el elemento haya sido devuelto',
-            'info',
-            toastOptions
-          );
+      // Validar que el estado del elemento sea prestado para evitar inhabilitar el elemento
+      if (parseInt(btn.dataset.status) === 3) {
+        initAlert(
+          'Este elemento no puede inhabilitarse hasta que el elemento haya sido devuelto',
+          'info',
+          toastOptions
+        );
+        return;
+      }
+
+      if (parseInt(btn.dataset.status) === 5) {
+        initAlert(
+          'Este elemento no puede inhabilitarse hasta que su reserva haya sido procesada',
+          'info',
+          toastOptions
+        );
+        return;
+      }
+
+      let message = '';
+      let title = '';
+      if (dta.estadoElemento === 'Inhabilitado') {
+        message = '¿Desea habilitar este elemento?';
+        title = `Habilitar elemento - Placa #${dta.placa}`;
+      } else {
+        message = '¿Desea Inhabilitar este elemento?';
+        title = `Inhabilitar elemento - Placa #${dta.placa}`;
+      }
+
+      mostrarConfirmacion(title, message, async (response) => {
+        if (!response) {
+          initAlert('Proceso cancelado', 'info', toastOptions);
           return;
         }
 
-        if (parseInt(btn.dataset.status) === 5) {
-          initAlert(
-            'Este elemento no puede inhabilitarse hasta que su reserva haya sido procesada',
-            'info',
-            toastOptions
+        try {
+          const dataCod = parseInt(btn.dataset.cod) || null;
+          const dataStatus = parseInt(btn.dataset.status) || null;
+
+          const data = {
+            elm_cod: dataCod,
+            elm_cod_estado: dataStatus,
+          };
+
+          let responseInhabilitar = await sendData(
+            'modules/elementos/controller/elementosController.php',
+            'PUT',
+            'statusElement',
+            data
           );
-          return;
-        }
 
-        let message = '';
-        let title = '';
-        if (dta.estadoElemento === 'Inhabilitado') {
-          message = '¿Desea habilitar este elemento?';
-          title = `Habilitar elemento - Placa #${dta.placa}`;
-        } else {
-          message = '¿Desea Inhabilitar este elemento?';
-          title = `Inhabilitar elemento - Placa #${dta.placa}`;
-        }
-
-        mostrarConfirmacion(title, message, async (response) => {
-          if (!response) {
-            initAlert('Proceso cancelado', 'info', toastOptions);
+          if (!responseInhabilitar.status) {
+            initAlert(responseInhabilitar.message, 'error', toastOptions);
             return;
           }
 
-          try {
-            const dataCod = parseInt(btn.dataset.cod) || null;
-            const dataStatus = parseInt(btn.dataset.status) || null;
-
-            const data = {
-              elm_cod: dataCod,
-              elm_cod_estado: dataStatus,
-            };
-
-            let responseInhabilitar = await sendData(
-              'modules/elementos/controller/elementosController.php',
-              'PUT',
-              'statusElement',
-              data
-            );
-
-            if (!responseInhabilitar.status) {
-              initAlert(responseInhabilitar.message, 'error', toastOptions);
-              return;
-            }
-
-            let messageData = responseInhabilitar.data.message;
-            const icon = btn.querySelector('i');
-            if (icon) {
-              icon.innerText = 'compare_arrows';
-            }
-            initAlert(messageData, 'success', toastOptions);
-
-            renderElements({ page: pageElement, type: currentType }).then(() => {
-              renderWithFilter();
-            });
-          } catch (error) {
-            initAlert(`${error.message}`, 'error', toastOptions);
-            throw new Error('Error al ejecutar proceso' + error);
+          let messageData = responseInhabilitar.data.message;
+          const icon = btn.querySelector('i');
+          if (icon) {
+            icon.innerText = 'compare_arrows';
           }
-        });
-      });
+          initAlert(messageData, 'success', toastOptions);
 
-      //Boton adicionar existencia
-      btnAdd.addEventListener('click', (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        titleModalExistencia.innerText = '';
-        modalAddExistencia.open();
-        titleModalExistencia.innerText = `Registrar movimiento \n Placa #${dta.placa} \n Elemento: ${dta.nombreElemento}`;
-        const codAddExistencia = document.querySelector('#codAddExistencia');
-        codAddExistencia.value = dta.codigoElemento;
-        const row = e.target.closest('tr');
-        let cell = row.children;
-        cantidadExistencia = cell[2].textContent.trim();
+          renderElements({ page: pageElement, type: currentType }).then(() => {
+            renderWithFilter();
+          });
+        } catch (error) {
+          initAlert(`${error.message}`, 'error', toastOptions);
+          throw new Error('Error al ejecutar proceso' + error);
+        }
       });
+    });
+
+    //Boton adicionar existencia
+    btnAdd.addEventListener('click', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      titleModalExistencia.innerText = '';
+      modalAddExistencia.open();
+      titleModalExistencia.innerText = `Registrar movimiento \n Placa #${dta.placa} \n Elemento: ${dta.nombreElemento}`;
+      const codAddExistencia = document.querySelector('#codAddExistencia');
+      codAddExistencia.value = dta.codigoElemento;
+      const row = e.target.closest('tr');
+      let cell = row.children;
+      cantidadExistencia = cell[2].textContent.trim();
     });
 
     tbodyElements.appendChild(fragmentElements);
@@ -623,202 +488,7 @@ const renderElements = async ({
   }
 };
 
-const renderSelectAreas = async (action = '', inputSelect) => {
-  let response = await getData('modules/elementos/controller/elementosController.php', 'GET', {
-    action: action,
-  });
-  let dataResponse = response.data;
-  inputSelect.innerHTML = '';
-  const option = document.createElement('option');
-  option.value = '';
-  option.textContent = 'Seleccione un departamento';
-  option.setAttribute('selected', 'selected');
-  option.setAttribute('disabled', 'disabled');
-  inputSelect.appendChild(option);
-
-  dataResponse.forEach((data) => {
-    const optionDataAreas = document.createElement('option');
-    optionDataAreas.value = data.ar_cod;
-    optionDataAreas.textContent = data.ar_nombre;
-    inputSelect.appendChild(optionDataAreas);
-  });
-  //Reinicializo los select, accedo a ellos mediante el objeto window.
-  if (window.M) {
-    M.FormSelect.init(inputSelect);
-  }
-};
-const renderSelectCategorias = async (action = '', inputSelect) => {
-  let response = await getData('modules/elementos/controller/elementosController.php', 'GET', {
-    action: 'categoria',
-  });
-  let categorias = response.data;
-  inputSelect.innerHTML = '';
-  const option = document.createElement('option');
-  option.value = '';
-  option.textContent = 'Seleccione una categoria';
-  option.setAttribute('selected', 'selected');
-  option.setAttribute('disabled', 'disabled');
-  inputSelect.appendChild(option);
-  categorias.forEach((dataCat) => {
-    const optionDataCategorias = document.createElement('option');
-    optionDataCategorias.value = dataCat.ca_id;
-    optionDataCategorias.textContent = dataCat.ca_nombre;
-    inputSelect.appendChild(optionDataCategorias);
-  });
-
-  if (window.M) {
-    M.FormSelect.init(inputSelect);
-  }
-};
-
-const renderSelectMarcas = async (action = '', selectMarcas) => {
-  let response = await getData('modules/elementos/controller/elementosController.php', 'GET', {
-    action: action,
-  });
-  let marcaData = response.data;
-  selectMarcas.innerHTML = '';
-  const option = document.createElement('option');
-  option.value = '';
-  option.textContent = 'Seleccione una marca';
-  option.setAttribute('selected', 'selected');
-  option.setAttribute('disabled', 'disabled');
-  selectMarcas.appendChild(option);
-  marcaData.forEach((marca) => {
-    const option = document.createElement('option');
-    option.value = marca.ma_id;
-    option.innerText = marca.ma_nombre;
-    selectMarcas.appendChild(option);
-  });
-  // Reinicializo el select
-  if (window.M) {
-    M.FormSelect.init(selectMarcas);
-  }
-};
-
-let placas = [];
-const renderSelectPlacas = async (action = '') => {
-  let responsePlacas = await getData(
-    'modules/elementos/controller/elementosController.php',
-    'GET',
-    { action: action }
-  );
-  return responsePlacas.data.data;
-};
-/**
- * Realiza el proceso de páginado según los criterios (todos, consumibles o devolutivos)
- * y si hay una búsqueda activa.
- *
- * Esta función determina qué tipo de renderizado aplicar:
- *  1. Si el tipo es "all" (todos), renderiza todos los elementos, con o sin búsqueda.
- *  2. Si el tipo es "consumible" o "devolutivo" y hay búsqueda, renderiza con filtro y activa `renderWithFilter`.
- *  3. Si el tipo es "consumible" o "devolutivo" sin búsqueda, renderiza normalmente y aplica `renderWithFilter`.
- *
- * Utiliza un spread condicional para incluir los parámetros de búsqueda solo cuando es necesario.
- *
- * @async
- * @function executePagination
- * @returns {Promise<void>} No retorna valor; ejecuta acciones de renderizado asíncronas.
- */
-const executePagination = async () => {
-  // Creo una condicional interna dentro de la variable, si el campo de busqueda tiene caracteres, este me guarda true, en caso que no sea así, es false.
-  const isBusqueda = inputBusqueda.value.trim().length > 0;
-
-  // Proceso de páginado según su tipo de renderizado.
-  // 1. Páginar todos los elementos con el renderizado all (todos). o páginar los elementos con el renderizado all y búsqueda.
-  if (
-    (currentType === typeElements.all && inputBusqueda.value.length != '') ||
-    currentType === typeElements.all
-  ) {
-    await renderElements({
-      type: currentType,
-      page: pageElement,
-      ...(isBusqueda && { isBusqueda: true, value: inputBusqueda.value }),
-    });
-    return;
-  }
-
-  // 2 Páginar todos los elementos con campo de búsqueda y filtro.
-  if (
-    (currentType === typeElements.consu || currentType === typeElements.dev) &&
-    inputBusqueda.value.length != ''
-  ) {
-    await renderElements({
-      type: currentType,
-      page: pageElement,
-      isBusqueda: true,
-      value: inputBusqueda.value,
-    }).then(() => {
-      renderWithFilter();
-    });
-    return;
-  }
-
-  //3 páginado de elementos con filtros, sin búsqueda.
-  if (currentType === typeElements.consu || currentType === typeElements.dev) {
-    await renderElements({ type: currentType, page: pageElement }).then(() => {
-      renderWithFilter();
-    });
-    return;
-  }
-};
-
-previewElements.addEventListener('click', async (e) => {
-  e.stopPropagation();
-  e.preventDefault();
-  if (pageElement <= 1) return;
-  pageElement--;
-
-  executePagination();
-});
-
-nextElements.addEventListener('click', async (e) => {
-  e.stopPropagation();
-  e.preventDefault();
-  let params = {};
-  if (pageElement >= pageGlobal) return;
-  pageElement++;
-
-  executePagination();
-});
-
-/**
- * Filtro de elementos
- */
-filtroTipo.addEventListener('change', (e) => {
-  e.stopPropagation();
-  e.preventDefault();
-
-  // Reemplazo la página actual para que me visualize los elementos filtrados desde la página 1.
-  pageElement = 1;
-  tbodyElements.innerHTML = '';
-
-  // Acá cambiamos el tipo de elemento que ha sido seleccionado para ser páginado.
-  const selectedOption = e.target.options[e.target.selectedIndex].value.toLowerCase();
-  if ([typeElements.dev, typeElements.consu].includes(selectedOption)) {
-    currentType = selectedOption;
-  } else {
-    currentType = typeElements.all;
-  }
-
-  let valueInput = document.querySelector('#inputBusqueda');
-
-  if (valueInput.value === '') {
-    renderElements({ type: currentType, page: pageElement }).then(() => {
-      renderWithFilter();
-    });
-  } else {
-    renderElements({
-      action: 'elements',
-      value: valueInput.value,
-      type: currentType,
-      page: pageElement,
-      isBusqueda: true,
-    }).then(() => {
-      renderWithFilter();
-    });
-  }
-});
-
+/** Funcion para aplicar una modificacion en el doom en caso de que se aplique un filtro de busqueda. */
 function renderWithFilter() {
   const ths = tblElements.querySelectorAll('thead tr th');
 
@@ -843,36 +513,6 @@ function renderWithFilter() {
     }
   });
 }
-
-let timer;
-// Campo de input busqueda para buscar elementos.
-inputBusqueda.addEventListener('keyup', function (e) {
-  e.stopPropagation();
-  const filtro = e.target.value.toLowerCase().trim();
-  // Reemplazamos el valor de time out para crear una pequeña tardanza a la búsqueda, esto con el fin de realizar multiples peticiones.
-  clearTimeout(timer);
-
-  if (filtro.length === 0) {
-    renderElements({ type: typeElements.all, type: currentType }).then(() => {
-      renderWithFilter();
-    });
-    return;
-  }
-
-  if (filtro.length >= 3) {
-    timer = setTimeout(() => {
-      renderElements({
-        action: 'elements',
-        value: filtro,
-        type: currentType,
-        page: 1,
-        isBusqueda: true,
-      }).then(() => {
-        renderWithFilter();
-      });
-    }, 300);
-  }
-});
 
 // span en donde se visualizara la respuesta de la placa si es correcta o no.
 const respuestaPlaca = document.querySelector('#respuestaPlaca');
@@ -913,7 +553,7 @@ inputCantidad.addEventListener('change', (e) => {
   let cantidad = e.target.value;
 
   if (!validarCantidad(cantidad)) {
-    initAlert('Cantidad digitada no permitida', 'warning', toastOptions);
+    initAlert('Cantidad digitada no permitida', 'warning');
     e.target.value = '';
     return;
   }
@@ -985,34 +625,6 @@ const opcionalFielLabelsRegistrar = [
   'elm_ma_cod',
 ];
 
-/**
- * Description - Función para validar los campos obligatorios y opcionales del formulario
- *
- * @param {{ dataForm?: {}; campos?: {}; optionalInputs?: [];}} - Parámetros de la función
- * @param {{}} [dataForm={}] - Objeto con la información del formulario
- * @param {{}} [campos ={}] - Objeto con todos los campos del formulario junto a su name y nombre visual
- * @param {{}} [optionalsInput = []] - Arreglo con las keys del formulario NO OBLIGATORIAS.
- * @returns {boolean}
- */
-const checkObject = ({ dataForm = {}, campos = {}, optionalsInput = [] } = {}) => {
-  for (const key in dataForm) {
-    //Con call se asegura que aplique sobre el objeto dataForm y lo valide con la key, en donde key es un valor que está dentro del objeto, es una forma más robusta de ciclar el objeto y validar el key
-    if (Object.prototype.hasOwnProperty.call(dataForm, key)) {
-      const element = dataForm[key];
-      // Valido si la key esta en el arreglo de campos opcionales, de ser así, omita el paso.
-      if (optionalsInput.includes(key)) {
-        continue;
-      }
-      if (element === '') {
-        initAlert(`el campo ${campos[key]} debe ser obligatorio`, 'info', toastOptions);
-        return;
-      }
-    }
-  }
-
-  return true;
-};
-
 const checkboxTp = document.querySelectorAll('input[name="elm_cod_tp_elemento"]');
 function validateValueChecked(inputRadio) {
   return Array.from(inputRadio).some((radio) => radio.checked);
@@ -1067,13 +679,14 @@ const validateDisponibilidad = async ({
   return false;
 };
 
-//Abrir modal Registrar elemento
-btnAddModalElements.addEventListener('click', (e) => {
-  e.stopPropagation();
-  e.preventDefault();
-
-  addElementModal.open();
-});
+const renderSelectPlacas = async (action = '') => {
+  let responsePlacas = await getData(
+    'modules/elementos/controller/elementosController.php',
+    'GET',
+    { action: action }
+  );
+  return responsePlacas.data.data;
+};
 
 // Enviar datos del formulario.
 addElementForm.addEventListener('submit', async (e) => {
@@ -1114,16 +727,6 @@ addElementForm.addEventListener('submit', async (e) => {
   // Validar si la opción tipo de elemento este seleccionada.
   if (!validateValueChecked(checkboxTp)) {
     initAlert('El tipo de elemento debe ser seleccionado', 'warning', toastOptions);
-    return;
-  }
-
-  if (
-    !checkObject({
-      dataForm: dataObj,
-      campos: fieldLabels,
-      optionalsInput: opcionalFielLabelsRegistrar,
-    })
-  ) {
     return;
   }
 
@@ -1182,14 +785,7 @@ editarElementForm.addEventListener('submit', async (e) => {
   const formUpdate = new FormData(e.target);
   const dataObj = Object.fromEntries(formUpdate.entries());
   let data = dataObj;
-  if (
-    !checkObject({
-      dataForm: dataObj,
-      campos: fieldLabelsEditar,
-      optionalsInput: opcionalFielLabelsEditar,
-    })
-  )
-    return;
+
   // Estos 3 elementos los estoy por ahora, borrando pero les daremos utilidad.
   delete dataObj['serialPlaca'];
   delete dataObj['elm_uni_medida_select'];
@@ -1263,16 +859,6 @@ formAddExistencia.addEventListener('submit', (e) => {
   const data = Object.fromEntries(form);
   let total = 0;
   let title = '';
-
-  // Valido que los campos esten diligenciados.
-  if (
-    !checkObject({
-      dataForm: data,
-      campos: formAddExistenciaLabels,
-      optionalsInput: ['descripcion_movimiento'],
-    })
-  )
-    return;
 
   if (parseInt(data.co_cantidad) === 0) {
     initAlert('Cantidad del elemento no valida', 'info', toastOptions);
@@ -1406,20 +992,9 @@ const modalForm = document.querySelector('#addElementForm');
 document.addEventListener('DOMContentLoaded', () => {
   //Renderizado de los elementos
   renderElements({ type: currentType });
-
-  //Inicializo los select.
-  const selectAreas = document.querySelector('#selectAreas');
-  const selectCategorias = document.querySelector('#selectCategorias');
-  const selectMarcas = document.querySelector('#selectMarca');
-  const elemsSelect = document.querySelector('#placaAssoc');
-
   // inicializo el tipo de movimiento para el modal de agregar compra
   const tipo_movimiento = document.querySelector('#tipo_movimiento');
 
-  // Estas 3 funciones puedo transformarlas en 1.
-  renderSelectAreas('areas', selectAreas);
-  renderSelectCategorias('categoria', selectCategorias);
-  renderSelectMarcas('marcas', selectMarcas);
   // Hago esto para evitar que mi función DOOM content loader sea asincrona.
   renderSelectPlacas('placas').then((dataResult) => {
     placas.length = 0;

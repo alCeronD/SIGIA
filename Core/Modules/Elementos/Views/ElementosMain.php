@@ -10,8 +10,7 @@
           title="Volver al dashboard">&times;</a>
       </div>
     </div>
-
-    <!-- renderizar las diferentes opciones del modulo -->
+    <!-- renderizar las diferentes vistas secundarias del modulo -->
     <div class="cards">
       <?php RenderHelper::renderSecondView(CR_ELEMENTOS); ?>
     </div>
