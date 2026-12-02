@@ -352,7 +352,6 @@ const changeStatusRol = (idRow, statusRow) => {
 
 // botones de accion
 const deleteRol = (id) => {
-  console.log(id);
   mostrarConfirmacion('Eliminar rol', '¿Esta seguro de eliminar este rol?', async (response) => {
     try {
       if (!response) return;

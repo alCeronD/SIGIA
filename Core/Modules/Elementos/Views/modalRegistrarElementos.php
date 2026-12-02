@@ -32,13 +32,13 @@
                     </div>
                     <div class="placaInputs">
                         <!-- INPUTS DE PLACAS QUE SELECCIONE EL INPUT RADIO NUEVA PLACA -->
-                        <div class="contentPlaca input-field">
-                            <div class="inputPlaca">
+                        <div class="contentPlaca">
+                            <div class="inputPlaca input-field">
                                 <input id="elm_placa" name="elm_placa" type="text">
                                 <label for="elm_placa">Número de placa *</label>
                             </div>
                             <div class="inputSerie input-field">
-                                <!-- Validar, no se deben permitir catacteres con el arroba o el # -->
+                                <!-- Validar: no permitir caracteres @ ni # -->
                                 <input id="elm_serie" name="elm_serie" type="text">
                                 <label for="elm_serie">Serie * : Ejemplo = 922919587-1</label>
                             </div>
@@ -50,20 +50,20 @@
                                 <span id="respuestaPlaca" style="display: none;"></span>
                                 <input type="text" name="elm_placa" id="searchPlaca">
                             </div>
-                            <div class="contentPlacaAssoc ">
+                            <div class="contentPlacaAssoc">
                                 <label for="serialPlaca">Serial asociado</label>
                                 <input type="text" name="elm_serie" id="serialPlacaAssoc">
                             </div>
                             <div class="tableResult">
                                 <table class="striped responsive-table" id="tablePlaca">
-                                    <thead>
+                                    <thead id="tHeaderPlacaResult">
                                         <tr>
-                                            <th>Codigo</th>
-                                            <th>Serial registrado</th>
+                                            <th id="elm_placa">Codigo</th>
                                             <th>Acción</th>
                                         </tr>
                                     </thead>
                                     <tbody id="tbodyPlacaResult"></tbody>
+                                    <tfoot id="tFooterPlacaResult"></tfoot>
                                 </table>
                             </div>
                         </div>

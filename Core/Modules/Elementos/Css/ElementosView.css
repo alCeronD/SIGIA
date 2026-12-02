@@ -265,8 +265,8 @@
   display: grid;
   grid-template-areas:
     "placa placa"
-    "nombre area"
-    "categoria marca"
+    "nombre areas"
+    "categorias marcas"
     "tipoElemento tipoElemento"
     "apuntes apuntes"
     "footerBtn footerBtn";
@@ -274,93 +274,172 @@
   grid-template-rows: auto;
   gap: 3px;
   background-color: #fafafa;
-  border-radius: 10px;
-  max-width: 100%px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 14px 5px;
-}
+  padding: 1rem;
 
-/* Todo lo relacionado al contenedor de la placa */
-.placa {
-  grid-area: placa;
+  /* lo relacionado al contenedor de la placa */
+  .placa {
+    grid-area: placa;
+    min-width: 0;
 
-  .radioPlaca {
+    .radioPlaca {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .placaInputs {
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+      min-width: 0;
+
+      .contentPlaca {
+        justify-content: space-evenly;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+
+        .inputPlaca,
+        .inputSerie {
+          /* tamaño de los inputs */
+          width: 70%;
+        }
+
+      }
+    }
+  }
+
+  .placaAssocContent {
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    display: none;
+    grid-template-areas:
+      "selectPlaca contentPlacaAssoc"
+      "tableResult tableResult";
+    row-gap: 1rem;
+
+    .selectPlaca,
+    .contentPlacaAssoc {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.3rem;
+    }
+
+    .selectPlaca {
+      grid-area: selectPlaca;
+    }
+
+    .contentPlacaAssoc {
+      grid-area: contentPlacaAssoc;
+    }
+
+    .tableResult {
+      grid-area: tableResult;
+      display: none;
+    }
+
+
+  }
+
+  /* Contenedor de los input de la placa, del tipo text o select */
+  .inputPlaca,
+  .selectPlaca,
+  .inputSerie {
+    display: none;
+  }
+
+  .nombre {
+    grid-area: nombre;
+  }
+
+  .areas {
+    grid-area: areas;
+
+  }
+
+  .marcas {
+    grid-area: marcas;
+
+  }
+
+  .categorias {
+    grid-area: categorias;
+  }
+
+  /* estas propiedades son propias de materialize, por ende, solo funcionan con esa libreria */
+  .marcas,
+  .areas,
+  .categorias {
+    .select-wrapper ul.dropdown-content {
+      max-height: 220px;
+      overflow-y: auto;
+    }
+  }
+
+  .tipoElemento {
+    grid-area: tipoElemento;
+
+    .radioTpElemento {
+      display: flex;
+      flex-direction: row;
+    }
+
+    .checkboxTpElemento {
+      display: none;
+      grid-template-areas: "unidadMedida cantidadElemento";
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+
+      .unidadMedida {
+        grid-area: unidadMedida;
+      }
+
+      .cantidadElemento {
+        grid-area: cantidadElemento;
+      }
+    }
+  }
+
+  .apuntes {
+    display: grid;
+    grid-template-areas: "observacion sugerencia";
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 20px;
+    width: 100%;
+    grid-area: apuntes;
+  }
+
+  .footerBtn {
+    grid-area: footerBtn;
     display: flex;
     flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    align-items: center;
+    justify-content: center;
   }
 }
 
-/* Contenedor de los input de la placa, del tipo text o select */
-.inputPlaca,
-.selectPlaca,
-.inputSerie {
-  display: none;
-}
 
-.tableResult {
-  display: none;
-}
 
-.placaAssocContent {
-  width: 100%;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto;
-  display: none;
-  grid-template-areas:
-    "selectPlaca contentPlacaAssoc"
-    "tableResult tableResult";
-  row-gap: 1rem;
-  /* opcional: separación vertical entre áreas */
-}
 
-.selectPlaca {
-  grid-area: selectPlaca;
-}
 
-.contentPlacaAssoc {
-  grid-area: contentPlacaAssoc;
-}
 
-.selectPlaca,
-.contentPlacaAssoc {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.3rem;
-}
 
-.tableResult {
-  grid-area: tableResult;
-}
 
-.contentPlaca {
-  display: flex;
-  flex-direction: row;
-  gap: 12px;
-  align-items: flex-end;
-  margin-top: 8px;
-}
 
-.apuntes {
-  display: grid;
-  grid-template-areas: "observacion sugerencia";
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto;
-  gap: 20px;
-  width: 100%;
-  grid-area: apuntes;
-}
 
-.footerBtn {
-  grid-area: footerBtn;
-  /* text-align: center; */
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-}
+
+
+
+
 
 /* .input-field {
   flex: 1;
@@ -376,53 +455,11 @@
   resize: none;
 }
 
-.contentPlaca>.inputPlaca {
-  width: 100%;
-}
 
-.contentPlaca>.inputSerie {
-  width: 100%;
-}
 
-.nombre {
-  grid-area: nombre;
-}
 
-.area {
-  grid-area: area;
-}
 
-.marca {
-  grid-area: marca;
-}
 
-.categoria {
-  grid-area: categoria;
-}
-
-.tipoElemento {
-  grid-area: tipoElemento;
-}
-
-.radioTpElemento {
-  display: flex;
-  flex-direction: row;
-}
-
-.checkboxTpElemento {
-  display: none;
-  grid-template-areas: "unidadMedida cantidadElemento";
-  grid-template-columns: 1fr;
-  grid-template-rows: auto;
-}
-
-.unidadMedida {
-  grid-area: unidadMedida;
-}
-
-.cantidadElemento {
-  grid-area: cantidadElemento;
-}
 
 #btnCloseModalAddElements {
   position: absolute;
@@ -501,7 +538,7 @@
   grid-area: modalContentForm;
 }
 
-#modalEditarElemento>#modalContentElements {
+/* #modalEditarElemento>#modalContentElements {
   padding: 20px;
   display: grid;
   grid-template-areas:
@@ -515,7 +552,7 @@
   height: fit-content;
   max-height: 80vh;
   overflow-y: auto;
-}
+} */
 
 #modalEditarElemento .modalContentTitleEditar {
   grid-area: modalContentTitleEditar;

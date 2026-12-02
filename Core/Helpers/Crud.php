@@ -272,12 +272,9 @@ abstract class Crud
 
     $string = " {$campo} {$operador} :{$campo},";
     $string = trim($string, ", ");
-    // $string = "(" . $string . ")";
 
     $this->sql .= " OR {$string}";
 
-    // var_dump($string);
-    // $this->sql .= "{$columna} IN $string";
     return $this;
   }
 
@@ -378,9 +375,6 @@ abstract class Crud
 
       return $sql;
     }
-    // var_dump(is_array($parameter));
-
-    // var_dump(is_int($parameter));
   }
 
   // TODO: Implementarlo en un futuro cuando mejore la implementacion del PREPARESQL
@@ -396,7 +390,6 @@ abstract class Crud
     try {
 
       $select = explode(' ', $this->sql);
-
 
       $this->stmt = $this->conn->prepare($this->sql);
 

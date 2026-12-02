@@ -34,31 +34,31 @@ btnAddModalElements.append(iBtnAddElements);
 let currentType = typeElements.all;
 
 // Contenedor de la placa e inputs
-const placaInputs = document.querySelector('.placaInputs');
-const inputPlaca = document.querySelector('.inputPlaca');
-const selectPlaca = document.querySelector('.selectPlaca');
-const inputSerie = document.querySelector('.inputSerie');
-const contentPlaca = document.querySelector('.contentPlaca');
+// const placaInputs = document.querySelector('.placaInputs');
+// const inputPlaca = document.querySelector('.inputPlaca');
+// const selectPlaca = document.querySelector('.selectPlaca');
+// const inputSerie = document.querySelector('.inputSerie');
+// const contentPlaca = document.querySelector('.contentPlaca');
 // Radio button
-const nuevaPlaca = document.querySelectorAll('input[name="placaRadio"]');
-const selectedPlaca = document.querySelector('#selectPlaca');
+// const nuevaPlaca = document.querySelectorAll('input[name="placaRadio"]');
+// const selectedPlaca = document.querySelector('#selectPlaca');
 // Input de unidad de medida.
 // const undMedida = document.querySelector('#undMedida');
 const tpElemento = document.querySelectorAll('input[name="elm_cod_tp_elemento"]');
-const checkboxTpElemento = document.querySelector('.checkboxTpElemento');
+// const checkboxTpElemento = document.querySelector('.checkboxTpElemento');
 const selectAreas = document.querySelector('#selectAreas');
 const selectCategorias = document.querySelector('#categoriaSelect');
 const selectMarcas = document.querySelector('#selectMarca');
 const selectTpElemento = document.querySelector('#selectTpElemento');
 // Input para buscar la placa.
-const searchPlaca = document.querySelector('#searchPlaca');
+// const searchPlaca = document.querySelector('#searchPlaca');
 // Tabla de las placas
-const tablePlaca = document.querySelector('.tableResult');
+// const tablePlaca = document.querySelector('.tableResult');
 // Aca voy a mostrar el resultado.
-const tbodyPlacaResult = document.querySelector('#tbodyPlacaResult');
+// const tbodyPlacaResult = document.querySelector('#tbodyPlacaResult');
 // Formulario de envio de elemento.
 const addElementForm = document.querySelector('#addElementForm');
-const placaAssocContent = document.querySelector('.placaAssocContent');
+// const placaAssocContent = document.querySelector('.placaAssocContent');
 // Input del serial que se va a asociar con la placa
 const serialPlacaAssoc = document.querySelector('#serialPlacaAssoc');
 // variable para guardar la cantidad disponible del elemento.
@@ -67,175 +67,175 @@ let cantidadExistencia = null;
 const sugerenciaInput = document.querySelector('#sugerenciaInput');
 const observacionInput = document.querySelector('#observacionInput');
 // Input de cantidad del elemento
-const inputCantidad = document.querySelector('#inputCantidad');
+// const inputCantidad = document.querySelector('#inputCantidad');
 // Inicializar el select de la unidad de medida.
-const undMedida = document.querySelector('#undMedida');
+// const undMedida = document.querySelector('#undMedida');
 // Input placa
-const elm_placa = document.querySelector('#elm_placa');
-const elm_serie = document.querySelector('#elm_serie');
+// const elm_placa = document.querySelector('#elm_placa');
+// const elm_serie = document.querySelector('#elm_serie');
 
 // FUNCIÓN PARA RENDERIZAR Y VISUALIZAR LAS PLACAS EN EL REGISTRAR ELEMENTO.
-function viewPlacaInputs(status = false) {
-  if (!status) {
-    // Placa nueva
-    contentPlaca.style.display = 'flex';
-    contentPlaca.style.flexDirection = 'column';
-    inputPlaca.style.display = 'grid';
-    inputSerie.style.display = 'grid';
-    tablePlaca.style.display = 'none';
-    selectPlaca.style.display = 'none';
-    placaAssocContent.style.display = 'none';
-    // Elimino el atributo de la placa y de la serie asociada para evitar enviar campos vacios adicionales.
-    searchPlaca.removeAttribute('name');
-    serialPlacaAssoc.removeAttribute('name');
-    elm_placa.setAttribute('name', 'elm_placa');
-    elm_serie.setAttribute('name', 'elm_serie');
-    elm_placa.value = '';
-    elm_serie.value = '';
-  } else {
-    // Asociar placa
-    contentPlaca.style.display = 'none';
-    inputPlaca.style.display = 'none';
-    inputSerie.style.display = 'none';
-    selectPlaca.style.display = 'grid';
-    serialPlacaAssoc.readOnly = true;
-    tablePlaca.style.display = 'grid';
-    placaAssocContent.style.display = 'grid';
-    // Agrego el name a los atributos para enviarlos en caso de que el usuario requiera Adicionar una nueva placa.
-    searchPlaca.setAttribute('name', 'elm_placa');
-    serialPlacaAssoc.setAttribute('name', 'elm_serie');
-    elm_placa.removeAttribute('name');
-    elm_serie.removeAttribute('name');
-    elm_placa.value = '';
-    elm_serie.value = '';
-    searchPlaca.value = '';
-    serialPlacaAssoc.value = '';
-    tbodyPlacaResult.innerHTML = '';
-  }
-}
+// function viewPlacaInputs(status = false) {
+//   if (!status) {
+//     // Placa nueva
+//     contentPlaca.style.display = 'flex';
+//     contentPlaca.style.flexDirection = 'column';
+//     inputPlaca.style.display = 'grid';
+//     inputSerie.style.display = 'grid';
+//     tablePlaca.style.display = 'none';
+//     // selectPlaca.style.display = 'none';
+//     placaAssocContent.style.display = 'none';
+//     // Elimino el atributo de la placa y de la serie asociada para evitar enviar campos vacios adicionales.
+//     // searchPlaca.removeAttribute('name');
+//     serialPlacaAssoc.removeAttribute('name');
+//     elm_placa.setAttribute('name', 'elm_placa');
+//     elm_serie.setAttribute('name', 'elm_serie');
+//     elm_placa.value = '';
+//     elm_serie.value = '';
+//   } else {
+//     // Asociar placa
+//     contentPlaca.style.display = 'none';
+//     inputPlaca.style.display = 'none';
+//     inputSerie.style.display = 'none';
+//     // selectPlaca.style.display = 'grid';
+//     serialPlacaAssoc.readOnly = true;
+//     tablePlaca.style.display = 'grid';
+//     placaAssocContent.style.display = 'grid';
+//     // Agrego el name a los atributos para enviarlos en caso de que el usuario requiera Adicionar una nueva placa.
+//     // searchPlaca.setAttribute('name', 'elm_placa');
+//     serialPlacaAssoc.setAttribute('name', 'elm_serie');
+//     elm_placa.removeAttribute('name');
+//     elm_serie.removeAttribute('name');
+//     elm_placa.value = '';
+//     elm_serie.value = '';
+//     // searchPlaca.value = '';
+//     serialPlacaAssoc.value = '';
+//     tbodyPlacaResult.innerHTML = '';
+//   }
+// }
 
 const contentPlacaEdit = document.querySelector('.contentPlacaEdit');
-function viewTpElementoInputs(status = false) {
-  // Inicializar select de unidad de medida
-  if (status) {
-    checkboxTpElemento.style.display = 'grid';
-    undMedida.value = '1';
-    inputCantidad.readOnly = true;
-    inputCantidad.value = 1;
-  } else {
-    checkboxTpElemento.style.display = 'grid';
-    undMedida.value = '1';
-    inputCantidad.value = 1;
-    inputCantidad.readOnly = true;
-  }
-  // Reinicializo el elmento
-  M.FormSelect.init(undMedida);
-}
+// function viewTpElementoInputs(status = false) {
+//   // Inicializar select de unidad de medida
+//   if (status) {
+//     checkboxTpElemento.style.display = 'grid';
+//     undMedida.value = '1';
+//     inputCantidad.readOnly = true;
+//     inputCantidad.value = 1;
+//   } else {
+//     checkboxTpElemento.style.display = 'grid';
+//     undMedida.value = '1';
+//     inputCantidad.value = 1;
+//     inputCantidad.readOnly = true;
+//   }
+//   // Reinicializo el elmento
+//   M.FormSelect.init(undMedida);
+// }
 
-function renderResultPlacas({ resultado = {}, status = false } = {}) {
-  if (!status || !Array.isArray(resultado) || resultado.length === 0) {
-    tbodyPlacaResult.innerHTML = 'No hay coincidencias.';
-    return;
-  }
+// function renderResultPlacas({ resultado = {}, status = false } = {}) {
+//   if (!status || !Array.isArray(resultado) || resultado.length === 0) {
+//     tbodyPlacaResult.innerHTML = 'No hay coincidencias.';
+//     return;
+//   }
 
-  // Accedo a las series de la placa.
-  const seriales = !resultado ? {} : resultado[0].seriales;
-  const placa = resultado[0].elm_placa;
+//   // Accedo a las series de la placa.
+//   const seriales = !resultado ? {} : resultado[0].seriales;
+//   const placa = resultado[0].elm_placa;
 
-  let serialesDisponibles = '';
+//   let serialesDisponibles = '';
 
-  if (!Array.isArray(seriales) || seriales.length === 0) {
-    serialesDisponibles = 'No hay seriales disponibles. Crear nuevo.';
-  } else {
-    // Filtra seriales válidos
-    const serialesValidos = seriales.filter((srl) => srl.serie && srl.serie.trim().length > 0);
+//   if (!Array.isArray(seriales) || seriales.length === 0) {
+//     serialesDisponibles = 'No hay seriales disponibles. Crear nuevo.';
+//   } else {
+//     // Filtra seriales válidos
+//     const serialesValidos = seriales.filter((srl) => srl.serie && srl.serie.trim().length > 0);
 
-    if (serialesValidos.length === 0) {
-      serialesDisponibles = 'No hay seriales disponibles. Crear nuevo.';
-    } else {
-      serialesDisponibles = serialesValidos.map((srl) => srl.serie).join(', ');
-    }
-  }
+//     if (serialesValidos.length === 0) {
+//       serialesDisponibles = 'No hay seriales disponibles. Crear nuevo.';
+//     } else {
+//       serialesDisponibles = serialesValidos.map((srl) => srl.serie).join(', ');
+//     }
+//   }
 
-  tbodyPlacaResult.innerHTML = '';
-  let tr = document.createElement('tr');
-  let tdCodigo = document.createElement('td');
-  let tdAcciones = document.createElement('td');
-  let tdSerial = document.createElement('td');
-  let checkbox = createCheckbox(seriales, placa);
+//   tbodyPlacaResult.innerHTML = '';
+//   let tr = document.createElement('tr');
+//   let tdCodigo = document.createElement('td');
+//   let tdAcciones = document.createElement('td');
+//   let tdSerial = document.createElement('td');
+//   let checkbox = createCheckbox(seriales, placa);
 
-  tdAcciones.appendChild(checkbox);
+//   tdAcciones.appendChild(checkbox);
 
-  tr.appendChild(tdCodigo);
-  tr.appendChild(tdSerial);
-  tr.appendChild(tdAcciones);
-  tdSerial.innerHTML = serialesDisponibles;
-  tdCodigo.innerHTML = placa;
-  tbodyPlacaResult.appendChild(tr);
+//   tr.appendChild(tdCodigo);
+//   tr.appendChild(tdSerial);
+//   tr.appendChild(tdAcciones);
+//   tdSerial.innerHTML = serialesDisponibles;
+//   tdCodigo.innerHTML = placa;
+//   tbodyPlacaResult.appendChild(tr);
 
-  const checkboxPlacas = document.querySelectorAll('input[name="serialCheckbox"]');
-  checkboxPlacas.forEach((checkPl) => {
-    checkPl.addEventListener('change', (e) => {
-      e.stopPropagation();
-      if (e.target.checked) {
-        let seriesCheckbox = JSON.parse(e.target.dataset.seriales);
+//   const checkboxPlacas = document.querySelectorAll('input[name="serialCheckbox"]');
+//   checkboxPlacas.forEach((checkPl) => {
+//     checkPl.addEventListener('change', (e) => {
+//       e.stopPropagation();
+//       if (e.target.checked) {
+//         let seriesCheckbox = JSON.parse(e.target.dataset.seriales);
 
-        let placaCheckbox = JSON.parse(e.target.dataset.placa);
+//         let placaCheckbox = JSON.parse(e.target.dataset.placa);
 
-        if (seriesCheckbox.length === 0) {
-          serialPlacaAssoc.value = placaCheckbox + '-1';
-          return;
-        }
+//         if (seriesCheckbox.length === 0) {
+//           serialPlacaAssoc.value = placaCheckbox + '-1';
+//           return;
+//         }
 
-        // Ordeno los objetos de menor a mayor, uso localCompare porque es un string, si fuese number, usaría Num
-        seriesCheckbox.sort((a, b) => a.serie.localeCompare(b.serie));
+//         // Ordeno los objetos de menor a mayor, uso localCompare porque es un string, si fuese number, usaría Num
+//         seriesCheckbox.sort((a, b) => a.serie.localeCompare(b.serie));
 
-        // Extraigo solo los valores que esten en la clave serie del objeto.
-        let valSeries = seriesCheckbox.map((ser) => ser.serie);
+//         // Extraigo solo los valores que esten en la clave serie del objeto.
+//         let valSeries = seriesCheckbox.map((ser) => ser.serie);
 
-        // Ordeno el resultado
-        valSeries.sort();
-        // Extraigo el último valor
-        let ultimoValor = valSeries[valSeries.length - 1];
-        // let serie = ultimoValor.slice(0, 4);
-        // let codBasico = ultimoValor.indexOf(`${ultimoValor}"-"`);
-        let codBasico = ultimoValor.indexOf('-');
-        let serie = ultimoValor.slice(0, codBasico);
-        let consecutivo = parseInt(ultimoValor.slice(codBasico + 1));
-        consecutivo++;
-        let newCod = serie + '-' + consecutivo;
+//         // Ordeno el resultado
+//         valSeries.sort();
+//         // Extraigo el último valor
+//         let ultimoValor = valSeries[valSeries.length - 1];
+//         // let serie = ultimoValor.slice(0, 4);
+//         // let codBasico = ultimoValor.indexOf(`${ultimoValor}"-"`);
+//         let codBasico = ultimoValor.indexOf('-');
+//         let serie = ultimoValor.slice(0, codBasico);
+//         let consecutivo = parseInt(ultimoValor.slice(codBasico + 1));
+//         consecutivo++;
+//         let newCod = serie + '-' + consecutivo;
 
-        serialPlacaAssoc.value = newCod;
-      } else {
-        serialPlacaAssoc.value = '';
-      }
-    });
-  });
-}
+//         serialPlacaAssoc.value = newCod;
+//       } else {
+//         serialPlacaAssoc.value = '';
+//       }
+//     });
+//   });
+// }
 
 // Capturo todos los inputs con el name placaRadio
-nuevaPlaca.forEach((inputRadio) => {
-  inputRadio.addEventListener('change', (e) => {
-    if (e.target.id === 'nuevaPlaca') {
-      // Inputs para nueva placa
-      viewPlacaInputs(false);
-    } else if (e.target.id === 'selectPlaca') {
-      viewPlacaInputs(true);
-    }
-  });
-});
+// nuevaPlaca.forEach((inputRadio) => {
+//   inputRadio.addEventListener('change', (e) => {
+//     if (e.target.id === 'nuevaPlaca') {
+//       // Inputs para nueva placa
+//       viewPlacaInputs(false);
+//     } else if (e.target.id === 'selectPlaca') {
+//       viewPlacaInputs(true);
+//     }
+//   });
+// });
 
 // Capturo todos los inputs del tipo de elemento, siendo devolutivo o consumible
-tpElemento.forEach((tpElement) => {
-  tpElement.addEventListener('change', (e) => {
-    if (e.target.id === 'devolutivoCheckbox') {
-      viewTpElementoInputs(true);
-    }
-    if (e.target.id === 'consumibleCheckbox') {
-      viewTpElementoInputs();
-    }
-  });
-});
+// tpElemento.forEach((tpElement) => {
+//   tpElement.addEventListener('change', (e) => {
+//     if (e.target.id === 'devolutivoCheckbox') {
+//       viewTpElementoInputs(true);
+//     }
+//     if (e.target.id === 'consumibleCheckbox') {
+//       viewTpElementoInputs();
+//     }
+//   });
+// });
 
 const titleModal = document.querySelector('#titleModal');
 
@@ -377,15 +377,15 @@ const renderElements = async ({
       sugerenciaInputEditar.value = dta.sugerenciaIngresada;
       codElementoEditar.value = dta.codigoElemento;
 
-      await renderSelectAreas('areas', elm_area_cod_editar);
-      await renderSelectMarcas('marcas', elm_marca_cod_editar);
+      // await renderSelectAreas('areas', elm_area_cod_editar);
+      // await renderSelectMarcas('marcas', elm_marca_cod_editar);
       elm_area_cod_editar.value = dta.codArea;
       elm_marca_cod_editar.value = dta.codMarca;
 
-      M.FormSelect.init(tp_elemento);
-      M.FormSelect.init(undMedida);
-      M.FormSelect.init(elm_area_cod_editar);
-      M.FormSelect.init(elm_marca_cod_editar);
+      // M.FormSelect.init(tp_elemento);
+      // M.FormSelect.init(undMedida);
+      // M.FormSelect.init(elm_area_cod_editar);
+      // M.FormSelect.init(elm_marca_cod_editar);
     });
 
     // boton de inhabilitar elemento
@@ -517,35 +517,35 @@ function renderWithFilter() {
 // span en donde se visualizara la respuesta de la placa si es correcta o no.
 const respuestaPlaca = document.querySelector('#respuestaPlaca');
 // Busqueda de placas.
-searchPlaca.addEventListener('keyup', async (e) => {
-  e.stopPropagation();
-  const filtro = e.target.value.trim();
-  if (filtro.length > 2) {
-    if (!validatePlaca(filtro)) {
-      respuestaPlaca.style.display = 'block';
-      respuestaPlaca.innerText = validationRules.placa.message;
-      serialPlacaAssoc.value = '';
-      renderResultPlacas({ status: true });
-      return;
-    } else {
-      respuestaPlaca.style.display = 'none';
-    }
+// searchPlaca.addEventListener('keyup', async (e) => {
+//   e.stopPropagation();
+//   const filtro = e.target.value.trim();
+//   if (filtro.length > 2) {
+//     if (!validatePlaca(filtro)) {
+//       respuestaPlaca.style.display = 'block';
+//       respuestaPlaca.innerText = validationRules.placa.message;
+//       serialPlacaAssoc.value = '';
+//       renderResultPlacas({ status: true });
+//       return;
+//     } else {
+//       respuestaPlaca.style.display = 'none';
+//     }
 
-    const resultado = placas.filter((pl) => String(pl.elm_placa) === filtro);
+//     const resultado = placas.filter((pl) => String(pl.elm_placa) === filtro);
 
-    if (resultado.length > 0) {
-      renderResultPlacas({ resultado, status: true });
-    } else {
-      renderResultPlacas({ status: true });
-      serialPlacaAssoc.value = '';
-    }
-  } else {
-    // Limpia mensaje si no hay suficientes caracteres
-    respuestaPlaca.style.display = 'none';
-    renderResultPlacas({ status: true });
-    serialPlacaAssoc.value = '';
-  }
-});
+//     if (resultado.length > 0) {
+//       renderResultPlacas({ resultado, status: true });
+//     } else {
+//       renderResultPlacas({ status: true });
+//       serialPlacaAssoc.value = '';
+//     }
+//   } else {
+//     // Limpia mensaje si no hay suficientes caracteres
+//     respuestaPlaca.style.display = 'none';
+//     renderResultPlacas({ status: true });
+//     serialPlacaAssoc.value = '';
+//   }
+// });
 
 // Validad cantidad sea digitada por numeros
 inputCantidad.addEventListener('change', (e) => {

@@ -115,6 +115,7 @@ Listado de TODOS generales y específicos por cada módulo.
   ```
 
 - [X] Fix: implementar la pagina actual del usuario si esta no es par o impar
+- [x] Hotfix: arreglar el bug del selector en el modulo **usuarios** en la funcionalidad asignar rol, al dar click, y cerrar, se vuelve a crear los roles, esto genera duplicidades
 
 ## Específicos
 

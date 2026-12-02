@@ -1,4 +1,5 @@
 import { HttpData, METHOD } from '../../../../../public/assets/js/utils/index.js';
+import { urlModulo } from './SelectorsElementosView.js';
 export class ApiElementosView {
   #httpd;
   constructor() {
@@ -40,10 +41,49 @@ export class ApiElementosView {
     }
   }
 
-  async getElementos() {
+  /**
+   * obtener elementos paginados
+   *
+   * @async
+   * @param {{}} [search={}]
+   * @returns {unknown}
+   */
+  async getElementos(search = {}) {
     try {
+      const responseData = await this.#httpd.getData(`${urlModulo}getData`, METHOD.GET, search);
+      return responseData;
     } catch (error) {
       return error.message;
     }
+  }
+
+  /**
+   * Busca posibles coincidencias en la placa con el fin de renderizar el dato para asociar al campo serie
+   *
+   * @async
+   * @param {{}} [placa={}]
+   * @returns {unknown}
+   */
+  async searchPlaca(placa = {}) {
+    if (!placa) return;
+    try {
+      const responseSearchPlaca = await this.#httpd.getData(
+        `${urlModulo}searchPlaca`,
+        METHOD.GET,
+        placa
+      );
+
+      return responseSearchPlaca;
+    } catch (error) {
+      return error.message;
+    }
+  }
+
+  async setSerial(placa = '') {
+    try {
+      if (!placa) return;
+      const response = await this.#httpd.sendData(`${urlModulo}setSerial`, METHOD.POST, placa);
+      return response;
+    } catch (error) {}
   }
 }

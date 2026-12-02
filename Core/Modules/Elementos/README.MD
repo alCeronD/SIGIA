@@ -43,8 +43,10 @@
 - [ ] Implementar acceso a las auditorias del modulo
 - [ ] Re factorizar todo el controlador y modelo de las transacciones del modulo elementos.
   - [x] Implementar getdata y acceso a la carpeta services de los diferentes modulos como categorias, marcas, departamentos.
-  - [ ] Renderizar marcas, areas, categorias en los selectores del formulario
+  - [x] Renderizar marcas, areas, categorias en los selectores del formulario
   - [ ] addicionar funcionalidad store
+    - [ ] implementar eventos listener dentro del controlador
+      - [x] agregado asociar placa o nueva placa en el formulario
     - [ ] la validacion de los datos se hace con la clase Validator.
   - [ ] adicionar funcionalidad save
   - [ ] adicionar funcionalidad changeStatus

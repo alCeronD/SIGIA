@@ -106,41 +106,6 @@
 }
 
 
-
-
-
-
-/* responsive */
-/* @media (max-width: 768px) {
-  #formUpdateUser {
-    grid-template-areas:
-      "docum"
-      "nombres"
-      "apellidos"
-      "email"
-      "telefono"
-      "direccion"
-      "rol"
-      "password"
-      "btn-update";
-    grid-template-columns: 1fr;
-  }
-
-  .modal-content-custom {
-    width: 90%;
-  }
-
-  .table {
-    overflow-x: auto;
-  }
-
-  #tableConfig {
-    min-width: 600px;
-  }
-
-
-} */
-
 /* escritorio en adelante */
 @media (min-width: 1024px) {
   #textTitle {

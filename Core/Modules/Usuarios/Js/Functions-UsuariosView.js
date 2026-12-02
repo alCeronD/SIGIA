@@ -319,6 +319,8 @@ const editData = (id, fullRow) => {
  * @param {*} fullRow
  */
 const setRol = (id, fullRow) => {
+  // limpiamos el selector antes de crearlo y re inicializarlo
+  inputForms.formAsingUser.rolSelect.innerHTML = '';
   const storageDataRol = sessionStorage.getItem('RData');
   const rolData = JSON.parse(storageDataRol);
   let fragmentRoles = document.createDocumentFragment();

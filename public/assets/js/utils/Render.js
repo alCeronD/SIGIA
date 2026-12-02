@@ -16,7 +16,6 @@ export class Render {
   #objBotones = {};
   #http = null;
   constructor(buttons = {}, httpInstance = null) {
-    // super();
     // aplicamos spread (copiamos) el objeto recibido y lo guardamos en la propiedad.
     this.#objBotones = { ...buttons };
     this.#actualPage = 1;
@@ -40,6 +39,7 @@ export class Render {
     id = '',
     data = {},
     customText = {},
+    buttons = {},
     footer = null,
   } = {}) {
     try {
@@ -49,9 +49,14 @@ export class Render {
         id: id,
         data: data,
         customText: customText,
+        buttons: buttons,
         footer: footer,
       };
 
+      // validamos que el objeto no tenga nada, si tiene algo, se aplica un spread para renderizar los datos con los botones de accion
+      if (Object.entries(buttons).length != 0) {
+        this.#objBotones = { ...buttons };
+      }
       let fragmentBody = document.createDocumentFragment();
       this.#data = { ...data };
       this.objRenderData = params;
@@ -101,7 +106,7 @@ export class Render {
       if (typeof value.value === 'function') {
         /**
          * Ejecuta el renderizado de la fila y maneja los elementos del DOM.
-         * * @param {object} fullRow - Los datos completos de la fila actual.
+         * @param {object} fullRow - Los datos completos de la fila actual.
          * @param {HTMLElement} buttons - El contenedor de botones del DOM.
          * @returns {string|HTMLElement} El resultado del renderizado.
          */
@@ -286,14 +291,15 @@ export class Render {
    * @param {Object} [options={}] - Objeto de configuración.
    * @param {HTMLElement|null} [options.container=null] - Elemento del DOM donde se insertará el elemento `<select>`.
    * @param {Record<string, string>} [options.data={}] - Objeto clave-valor para generar las opciones (`key` para el atributo ID/value, `value` para el texto visible).
+   * @param {*} [param0.id=''] - id para implementar como selector en el item
    * @param {string} [options.textLabel=''] - Texto visible de la etiqueta `<label>`.
    * @param {string} [options.textOption=''] - Texto visible para la opción por defecto (deshabilitada y seleccionada).
    * @param {bool} [options.isRequired = false] - flag para determinar si el selector es obligatorio o no.
-
    */
   renderSelects({
     container = null,
     data = {},
+    id = '',
     textLabel = '',
     textOption = '',
     name = '',
@@ -311,12 +317,15 @@ export class Render {
     option.innerText = textOption;
     label.innerText = isRequired === true ? `${textLabel} *` : textLabel;
 
+    // si no esta vacio, implementar el id
+    if (id) select.setAttribute('id', id);
+
     // implementamos el optiondisabled.
     select.append(option);
 
     for (const [key, value] of Object.entries(data)) {
       const optionItem = document.createElement('option');
-      optionItem.innerText = value;
+      optionItem.textContent = value;
       optionItem.value = key;
       optionItem.id = key;
       select.appendChild(optionItem);
@@ -352,8 +361,8 @@ export class Render {
         if (actualPageData === this.#actualPage) return;
 
         // asigno la pagina seleccionada a la propiedad porque la vamos a re usar en el renderPaginate para pintar la pagina seleccionada
-        this.actualPage = actualPageData;
-        await callback({ pagina: this.actualPage });
+        this.#actualPage = actualPageData;
+        await callback({ pagina: this.#actualPage });
         return;
       }
 

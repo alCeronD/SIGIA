@@ -67,7 +67,8 @@ export const opcionalFielLabelsRegistrar = [
 ];
 
 export const urlModulo = 'dashboard.php?modulo=Elementos&controlador=Elementos&function=';
-
+export const urlModuloService =
+  'dashboard.php?modulo=Elementos&controlador=ServicesElementos&function=';
 export const inputBusqueda = document.querySelector('#inputBusqueda'); // input de busqueda de elemento
 export const filtroTipo = document.querySelector('.filtroTipo'); //Selector tipo de elemento, como es con materialize, me captura el selector pero con clase, no con id.
 export const tipoElementoSelect = document.querySelector('#tipoElementoSelect');
@@ -96,17 +97,17 @@ export const formsAddElement = {
     return document.querySelector('#addElementForm');
   },
   inputs: {
-    get nuevaPlacaRadio() {
-      return document.querySelectorAll('input[name="placaRadio"]');
+    // get nuevaPlacaRadio() {
+    //   return document.querySelectorAll('input[name="placaRadio"]');
+    // },
+    get placaRadioGroup() {
+      return document.querySelectorAll('input[name="placaRadio"]'); // radio button con el name placa radio para determinar si el usuario eligio "placa nueva" o "asociar placa", este name esta en el selector selectPlacaRadio y selectNuevaPlacaRadio
     },
     get selectPlacaRadio() {
-      return document.querySelector('#selectPlaca');
+      return document.querySelector('#selectPlaca'); //id del radio para ASOCIAR UNA PLACA NUEVA
     },
-    get placaRadioGroup() {
-      return document.querySelectorAll('input[name="placaRadio"]');
-    },
-    get contentPlaca() {
-      return document.querySelector('.contentPlaca');
+    get selectNuevaPlacaRadio() {
+      return document.querySelector('#nuevaPlaca'); //ids del radio button para CREAR UNA NUEVA PLACA
     },
     get inputPlaca() {
       return document.querySelector('#elm_placa');
@@ -118,8 +119,9 @@ export const formsAddElement = {
     get placaAssocContent() {
       return document.querySelector('.placaAssocContent');
     },
+
     get searchPlaca() {
-      return document.querySelector('#searchPlaca');
+      return document.querySelector('#searchPlaca'); //input para buscar la placa a asociar
     },
     get respuestaPlaca() {
       return document.querySelector('#respuestaPlaca');
@@ -127,13 +129,6 @@ export const formsAddElement = {
     get serialPlacaAssoc() {
       return document.querySelector('#serialPlacaAssoc');
     },
-    get tablePlaca() {
-      return document.querySelector('#tablePlaca');
-    },
-    get tbodyPlacaResult() {
-      return document.querySelector('#tbodyPlacaResult');
-    },
-
     get nombreElemento() {
       return document.querySelector('#elm_nombre');
     },
@@ -150,7 +145,7 @@ export const formsAddElement = {
       return document.querySelector('#selectCategoriasHidden');
     },
     get selectMarcas() {
-      return document.querySelector('#selectMarca');
+      return document.querySelector('#selectMarcas');
     },
     get selectMarcaHidden() {
       return document.querySelector('#selectMarcaHidden');
@@ -164,10 +159,6 @@ export const formsAddElement = {
     },
     get tpElementoGroup() {
       return document.querySelectorAll('input[name="elm_cod_tp_elemento"]');
-    },
-
-    get checkboxTpElemento() {
-      return document.querySelector('.checkboxTpElemento');
     },
     get undMedida() {
       return document.querySelector('#undMedida');
@@ -196,6 +187,45 @@ export const formsAddElement = {
     },
     get categorias() {
       return document.querySelector('.categorias');
+    },
+    get selectPlacaRadioClass() {
+      return document.querySelector('.selectPlaca'); //div que tiene el contenedor para asociar las placas
+    },
+    get tablePlaca() {
+      return document.querySelector('.tableResult'); // tabla en donde se visualizan las placas disponibles para asociar al elemento a crear.
+    },
+
+    get mainDivPlacaAssoc() {
+      return document.querySelector('.placaAssocContent'); //div que contiene internamente a selectPlacaRadio y contentPlacaAssoc
+    },
+    get mainDivcheckboxTpElemento() {
+      return document.querySelector('.checkboxTpElemento');
+    },
+    get contentPlaca() {
+      return document.querySelector('.contentPlaca');
+    },
+    get contentInputPlaca() {
+      return document.querySelector('.inputPlaca'); // div hijo que hace parte de .contentPlaca
+    },
+    get contentInputSerie() {
+      return document.querySelector('.inputSerie');
+    },
+  },
+  tables: {
+    get tbodyPlacaResult() {
+      return document.querySelector('#tbodyPlacaResult'); //body de la tabla para renderizar el resultado de las placas disponibles a asociar para crear el elemento.
+    },
+    get tablePlaca() {
+      return document.querySelector('#tablePlaca');
+    },
+    get tbodyPlacaResult() {
+      return document.querySelector('#tbodyPlacaResult');
+    },
+    get tHeaderPlacaResult() {
+      return document.querySelector('#tHeaderPlacaResult');
+    },
+    get tFooterPlacaResult() {
+      return document.querySelector('#tFooterPlacaResult');
     },
   },
 };

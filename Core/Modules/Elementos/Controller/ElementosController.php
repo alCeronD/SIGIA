@@ -16,6 +16,11 @@ class ElementosController implements CrudInterface
         $this->dataValidate = new ValidateData();
         // $this->regex = new Regex();
     }
+    /**
+     * Funcionalidad para extraer los elementos del sistema y visualizarlos en la vista principal de elementos, se realiza paginado y con o sin filtros, tambien aplica el metodo de busqueda.
+     *
+     * @return void
+     */
     public function getData()
     {
         try {
@@ -168,6 +173,90 @@ class ElementosController implements CrudInterface
             Response::responseRequest($th->getCode(), false, $th->getMessage());
         }
     }
+
+    /**
+     * Funcionalidad para buscar una placa con el fin de ASOCIAR PLACA A UN NUEVO ELEMENTO EN LA SECCION, CREAR ELEMENTO.
+     *
+     * @return void
+     */
+    public function searchPlaca()
+    {
+        try {
+            header(CONTENT_TYPE);
+            $searchPlaca = (!isset($_GET['elm_placa'])) ? "" : (int) $_GET['elm_placa'];
+            $page = (!isset($_GET['pagina'])) ? 1 : (int) $_GET['pagina'];
+            if (empty($searchPlaca)) throw new Exception("Parametro vacio", HttpStatus::BAD_REQUEST);
+
+            // implementamos el % para encontrar posibles coincidencias.
+            $countPlacasPrepare[CR_DATA] = [
+                'elm_placa' => "{$searchPlaca}%"
+            ];
+            $countPlacas = $this->Elementos
+                ->select(["COUNT(elm_placa)"])
+                ->from()
+                ->where(['elm_placa', 'LIKE', $searchPlaca])
+                ->prepareSql($countPlacasPrepare)
+                ->get();
+            // datos de paginacion
+            $dataPaginate = UtilsFunctions::executePaginate($countPlacas['rowCounts'], 3, $page);
+
+            $countPlacasPrepare[CR_DATA]['limit'] = 3;
+            $countPlacasPrepare[CR_DATA]['offset'] =  $dataPaginate[CR_OFFSET];
+
+            // consulta
+            $resultSearchPlaca = $this->Elementos->select(['elm_placa'])
+                ->from()
+                ->where(['elm_placa', 'LIKE', $searchPlaca])
+                ->orderBy('elm_placa')
+                ->limit()
+                ->offset()
+                ->prepareSql($countPlacasPrepare)
+                ->get();
+
+
+            if (count($countPlacas) > 0) {
+                Response::responseRequest(HttpStatus::OK, true, "Registros", [
+                    CR_TOTAL_REGISTROS => $countPlacas['rowCounts'],
+                    CR_PAGINA_ACTUAL => ($page > $dataPaginate[CR_TOTAL_PAGINAS]) ? $dataPaginate[CR_TOTAL_PAGINAS] : $page, //Aca devolvemos la pagina, pero cuando se borra el ultimo registro de una pagina estamos devolviendo la pagina que recibimos desde la peticion, cuando hacemos la paginacion, si la pagina ES MAYOR A LA CANTIDAD DE PAGINAS TOTALES, NO DEVOLVEMOS LA PAGINA RECIBIDA, SINO LA ULTIMA PAGINA. esto para poder renderizar de forma correcta la informacion.
+                    CR_CANTIDAD_PAGINAS => $dataPaginate[CR_TOTAL_PAGINAS],
+                    CR_DATA => $resultSearchPlaca
+                ]);
+            }
+
+            // consulta
+        } catch (\Exception $th) {
+            Response::responseRequest($th->getCode(), false, $th->getMessage());
+        }
+    }
+    /**
+     * Funcionalidad para establecer el numero de serie en un elemento a la hora de realizar el registro de un elemento nuevo.
+     *
+     * @return void
+     */
+    public function setSerial()
+    {
+        try {
+            header(CONTENT_TYPE);
+            $data = UtilsFunctions::returnGetDecode();
+            if (empty($data)) throw new Exception("Dato requerido vacio", HttpStatus::NOT_FOUND);
+            // validar existencia de la placa
+            $dataPrepare[CR_DATA] = $data;
+            $responsePlaca = $this->Elementos->select()
+                ->from()
+                ->where(['elm_placa', '=', $data['elm_placa']])
+                ->prepareSql($dataPrepare)
+                ->get();
+
+            if (count($responsePlaca) === 0) throw new Exception("El numero de placa proporcionado no es correcto", HttpStatus::BAD_REQUEST);
+
+            $consecutivo = count($responsePlaca) + 1;
+            // aumentamos en 1 el consecutivo y creamos la nueva nomenclatura
+            $newSerial['elm_placa'] = "{$data['elm_placa']}-{$consecutivo}";
+            Response::responseRequest(HttpStatus::OK, true, "nuevo serial", $newSerial);
+        } catch (\Exception $th) {
+            Response::responseRequest($th->getCode(), false, $th->getMessage());
+        }
+    }
     public function save()
     {
         throw new \Exception('Not implemented');
@@ -183,14 +272,14 @@ class ElementosController implements CrudInterface
             Response::responseRequest($th->getCode(), false, $th->getMessage());
         }
     }
-    public function getPlacas(String $value = '')
-    {
-        $data = $this->modeloElemento->getAllPlacas();
-        if (!$data) {
-            Response::fail('no hay registros', $data);
-        }
-        Response::success('placas y seriales', $data);
-    }
+    // public function getPlacas(String $value = '')
+    // {
+    //     $data = $this->modeloElemento->getAllPlacas();
+    //     if (!$data) {
+    //         Response::fail('no hay registros', $data);
+    //     }
+    //     Response::success('placas y seriales', $data);
+    // }
     //agregar elemento a la bd.
     public function addElement(array $data = [])
     {

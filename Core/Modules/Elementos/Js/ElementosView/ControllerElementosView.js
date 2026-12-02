@@ -3,10 +3,18 @@ import {
   METHOD,
   Render,
   StorageHelper,
+  addClassItem,
+  createCheckboxex,
+  createI,
   debounce,
+  initAlert,
 } from '../../../../../public/assets/js/utils/index.js';
 import { ApiElementosView } from './ApiElementosView.js';
-import { setEstadoFiltro } from './FunctionsElementosView.js';
+import {
+  setEstadoFiltro,
+  viewPlacaInputs,
+  viewTpElementoInputs,
+} from './FunctionsElementosView.js';
 import {
   estadoFiltros,
   filtroTipo,
@@ -25,6 +33,7 @@ export class ElementosViewController {
   #Marcas = {};
   #objSearch = {}; //objeto para guardar propiedades acerca de los filtros de busqueda.
   #dataPaginate = {};
+  #currentSearchPlaca = {}; // Objeto para realizar la busqueda en "asociar placa"
   constructor() {
     this.init();
   }
@@ -80,11 +89,7 @@ export class ElementosViewController {
         ...this.#objSearch,
         ...search,
       };
-      const responseData = await this.#Render.getData(
-        `${urlModulo}getData`,
-        METHOD.GET,
-        this.#objSearch
-      );
+      const responseData = await this.#Api.getElementos(this.#objSearch);
 
       // asignamos las propiedades de la paginacion al objeto
       let dataPaginate = {};
@@ -141,6 +146,7 @@ export class ElementosViewController {
     this.#Render.renderSelects({
       container: formsAddElement.divs.areas,
       data: areasFormateada,
+      id: 'selectAreas',
       textLabel: 'Departamento asociado',
       textOption: 'Seleccione una opcion',
       name: 'areas',
@@ -149,6 +155,7 @@ export class ElementosViewController {
     this.#Render.renderSelects({
       container: formsAddElement.divs.categorias,
       data: categoriasFormateada,
+      id: 'selectCategorias',
       textLabel: 'Categoria asociada',
       textOption: 'Seleccione una opcion',
       name: 'categorias',
@@ -157,6 +164,7 @@ export class ElementosViewController {
     this.#Render.renderSelects({
       container: formsAddElement.divs.marcas,
       data: marcasFormateada,
+      id: 'selectMarcas',
       textLabel: 'Marca del elemento',
       textOption: 'Seleccione una opcion',
       name: 'marcas',
@@ -169,6 +177,10 @@ export class ElementosViewController {
   #initBinds() {
     this.#bindSearchElement();
     this.#bindFilterElement();
+    this.#bindTogglePlacaAddElement();
+    this.#bindToggleTpElemento();
+    this.#bindSearchPlaca();
+    this.#bindPaginateSearchPlaca();
   }
 
   /** Listener para buscar un elemento */
@@ -201,6 +213,146 @@ export class ElementosViewController {
     });
   }
 
+  /** Listener para mostrar u ocultar si se debe de asociar un elemento a la placa o crear uno nuevo elemento */
+  #bindTogglePlacaAddElement() {
+    formsAddElement.inputs.placaRadioGroup.forEach((inputRadio) => {
+      inputRadio.addEventListener('change', (e) => {
+        const isToggle = e.target.id === 'selectPlaca';
+
+        viewPlacaInputs(isToggle, {
+          contentPlaca: formsAddElement.divs.contentPlaca,
+          inputPlaca: formsAddElement.divs.contentInputPlaca,
+          inputSerie: formsAddElement.divs.contentInputSerie,
+          tablePlaca: formsAddElement.divs.tablePlaca,
+          selectPlaca: formsAddElement.divs.selectPlacaRadioClass,
+          placaAssocContent: formsAddElement.divs.mainDivPlacaAssoc,
+          searchPlaca: formsAddElement.inputs.searchPlaca,
+          serialPlacaAssoc: formsAddElement.inputs.serialPlacaAssoc,
+          elmPlaca: formsAddElement.inputs.inputPlaca,
+          elmSerie: formsAddElement.inputs.inputSerie,
+          tbodyPlacaResult: formsAddElement.tables.tbodyPlacaResult,
+        });
+      });
+    });
+  }
+
+  /** Visualizar u ocultar el tipo de elemento a elegir en el formulario de crear elemento */
+  #bindToggleTpElemento() {
+    formsAddElement.inputs.tpElementoGroup.forEach((tpElement) => {
+      tpElement.addEventListener('change', (e) => {
+        // si es devolutivo es true, en caso contrario, false.
+        const flagToggle = e.target.id === 'devolutivoCheckbox' ? true : false;
+        viewTpElementoInputs(flagToggle, {
+          checkboxTpElemento: formsAddElement.divs.mainDivcheckboxTpElemento,
+          undMedida: formsAddElement.inputs.undMedida,
+          inputCantidad: formsAddElement.inputs.inputCantidad,
+        });
+      });
+    });
+  }
+
+  /** Buscar posibles coincidencias en las placas EN EL FORMULARIO CREAR ELEMENTO */
+  #bindSearchPlaca() {
+    formsAddElement.inputs.searchPlaca.addEventListener(
+      'input',
+      debounce(async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const placaValue = e.target.value.trim();
+        const placaKey = e.target.name;
+
+        // si esta vacio, limpiar la tabla y retornar
+        if (!placaValue) {
+          this.#currentSearchPlaca = {};
+          formsAddElement.tables.tbodyPlacaResult.innerHTML = '';
+          formsAddElement.tables.tFooterPlacaResult.innerHTML = '';
+          return;
+        }
+
+        this.#currentSearchPlaca = {
+          [placaKey]: placaValue,
+          pagina: 1,
+        };
+        this.#renderSearchPlaca(this.#currentSearchPlaca);
+      }, 500)
+    );
+  }
+
+  /**
+   * Funcionalidad para renderizar las posibles coincidencias encontradas con relacion a la placa para asociar.
+   *
+   * @async
+   * @param {{}} [dataSearchPlaca={}]
+   * @returns {*}
+   */
+  async #renderSearchPlaca(dataSearchPlaca = {}) {
+    const responseResultSearchPlaca = await this.#Api.searchPlaca(dataSearchPlaca);
+    if (Object.values(responseResultSearchPlaca.data.data).length === 0) {
+      formsAddElement.tables.tbodyPlacaResult.textContent = 'No hay coincidencias encontradas';
+      return;
+    }
+    const buttonsAssoc = {
+      btnAssocPlaca: {
+        value: (row, button) => {
+          button.setAttribute('type', 'button');
+          button.setAttribute('data-id', `${row.elm_placa}`);
+          button.setAttribute('class', 'btnSearchPlaca');
+          let iconStatus = null;
+          let propertiesButton = null;
+          propertiesButton = { btn: 'btn', waves: 'waves-green', green: 'green' };
+          iconStatus = createI('delete_forever');
+          addClassItem(button, propertiesButton);
+          button.appendChild(iconStatus);
+        },
+        key: 'btnAssocPlaca',
+        action: (idRow, elm_placa) => this.#assocPlaca(idRow, elm_placa),
+      },
+    };
+    this.#Render.renderData({
+      bodyTbl: formsAddElement.tables.tbodyPlacaResult,
+      headerTable: formsAddElement.tables.tHeaderPlacaResult,
+      data: responseResultSearchPlaca.data.data,
+      buttons: buttonsAssoc,
+    });
+
+    const dataPaginate = {
+      totalRegistros: responseResultSearchPlaca.data.totalRegistros,
+      paginaActual: responseResultSearchPlaca.data.paginaActual,
+      cantidadPaginas: responseResultSearchPlaca.data.cantidadPaginas,
+    };
+
+    this.#Render.renderPaginate(dataPaginate, formsAddElement.tables.tFooterPlacaResult);
+  }
+
+  /** evento para ejecutar la paginacion, la llamamos en initBinds una sola vez */
+  #bindPaginateSearchPlaca() {
+    this.#Render.executePaginate(
+      formsAddElement.tables.tFooterPlacaResult,
+      async (pageParams = {}) => {
+        this.#currentSearchPlaca = {
+          ...this.#currentSearchPlaca,
+          ...pageParams,
+        };
+        await this.#renderSearchPlaca(this.#currentSearchPlaca);
+      }
+    );
+  }
+
+  /**Asociamos la placa al serial previamente al seleccionar la placa que se debe de asociar. */
+  async #assocPlaca(id, elm_placa) {
+    try {
+      const responseAssocPlaca = await this.#Api.setSerial(elm_placa);
+      // asignar el valor al input de la serie. y a la placa para completar
+      formsAddElement.inputs.serialPlacaAssoc.value = responseAssocPlaca.data['elm_placa'];
+      formsAddElement.inputs.searchPlaca.value = elm_placa['elm_placa']; //elm_placa es un objeto
+    } catch (error) {
+      initAlert(error.message);
+      return;
+    }
+  }
+
+  #submitFormAddElement() {}
+
   set objSearch(data) {
     this.#objSearch = data;
   }
@@ -215,5 +367,9 @@ export class ElementosViewController {
 
   get dataPaginate() {
     return this.#dataPaginate;
+  }
+
+  get currentSearchPlaca() {
+    return this.#currentSearchPlaca;
   }
 }

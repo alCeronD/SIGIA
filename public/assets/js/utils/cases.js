@@ -396,33 +396,38 @@ export const setReserva = (
  * @param {*} placa
  * @returns {*}
  */
-export const createCheckbox = (seriales, placa) => {
-  let p = document.createElement('p');
-  let label = document.createElement('label');
-  let input = document.createElement('input');
-  let span = document.createElement('span');
+// export const createCheckbox = ({
+//   seriales = '',
+//   placa = '',
+//   nameAtribute = '',
+//   classItems = [],
+// } = {}) => {
+//   let p = document.createElement('p');
+//   let label = document.createElement('label');
+//   let input = document.createElement('input');
+//   let span = document.createElement('span');
 
-  input.setAttribute('type', 'checkbox');
-  input.setAttribute('name', 'serialCheckbox');
-  input.classList.add('filled-in');
+//   input.setAttribute('type', 'checkbox');
+//   input.setAttribute('name', nameAtribute);
+//   input.classList.add('filled-in');
 
-  if (Array.isArray(seriales)) {
-    input.setAttribute('data-seriales', JSON.stringify(seriales));
-    input.setAttribute('data-placa', JSON.stringify(placa));
+//   // if (Array.isArray(seriales)) {
+//   //   input.setAttribute('data-seriales', JSON.stringify(seriales));
+//   //   input.setAttribute('data-placa', JSON.stringify(placa));
 
-    const ultimaSerie = seriales[seriales.length - 1]?.serie || '';
-    span.innerText = `Asociar desde ${ultimaSerie}`;
-  } else {
-    input.setAttribute('data-seriales', seriales || '');
-    span.innerText = 'Crear serial';
-  }
+//   //   const ultimaSerie = seriales[seriales.length - 1]?.serie || '';
+//   //   span.innerText = `Asociar desde ${ultimaSerie}`;
+//   // } else {
+//   //   input.setAttribute('data-seriales', seriales || '');
+//   //   span.innerText = 'Crear serial';
+//   // }
 
-  label.appendChild(input);
-  label.appendChild(span);
-  p.appendChild(label);
+//   label.appendChild(input);
+//   label.appendChild(span);
+//   p.appendChild(label);
 
-  return p;
-};
+//   return p;
+// };
 
 /** Funcionalidad para crear checkbox genericos de materialize. */
 export const createCheckboxex = () => {
