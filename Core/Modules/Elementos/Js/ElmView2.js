@@ -15,13 +15,13 @@ import {
   tooltipOptions,
   mostrarConfirmacion,
 } from '../utils/cases.js';
-import {
-  soloNumeros,
-  validarCantidad,
-  validarSerie,
-  validatePlaca,
-  validationRules,
-} from '../utils/regex.js';
+// import {
+//   soloNumeros,
+//   validarCantidad,
+//   validarSerie,
+//   validatePlaca,
+//   validationRules,
+// } from '../utils/regex.js';
 
 let pageElement = 1;
 let pageGlobal;
@@ -240,34 +240,34 @@ const contentPlacaEdit = document.querySelector('.contentPlacaEdit');
 const titleModal = document.querySelector('#titleModal');
 
 // Reiniciar formulario.
-function resetForm(form) {
-  const inputs = form.querySelectorAll('input, textarea, select');
+// function resetForm(form) {
+//   const inputs = form.querySelectorAll('input, textarea, select');
 
-  inputs.forEach((input) => {
-    if (input.type === 'checkbox' || input.type === 'radio') {
-      input.checked = false;
-      input.disabled = false;
-    } else if (input.tagName === 'SELECT') {
-      // oculto los elementos
-      const option = input.querySelector('option');
-      option.selected = 'selected';
-      option.disabled = 'disabled';
-      option.selectedIndex = 0;
-    } else {
-      input.value = '';
-      input.readOnly = false;
-    }
-  });
+//   inputs.forEach((input) => {
+//     if (input.type === 'checkbox' || input.type === 'radio') {
+//       input.checked = false;
+//       input.disabled = false;
+//     } else if (input.tagName === 'SELECT') {
+//       // oculto los elementos
+//       const option = input.querySelector('option');
+//       option.selected = 'selected';
+//       option.disabled = 'disabled';
+//       option.selectedIndex = 0;
+//     } else {
+//       input.value = '';
+//       input.readOnly = false;
+//     }
+//   });
 
-  const tpElementoDiv = form.querySelector('.checkboxTpElemento');
-  if (tpElementoDiv) {
-    tpElementoDiv.style.display = 'none';
-  }
-  const placaAssocContent = document.querySelector('.placaAssocContent');
-  const tbodyPlacaResult = document.querySelector('#tbodyPlacaResult');
-  placaAssocContent.style.display = 'none';
-  tbodyPlacaResult.innerHTML = '';
-}
+//   const tpElementoDiv = form.querySelector('.checkboxTpElemento');
+//   if (tpElementoDiv) {
+//     tpElementoDiv.style.display = 'none';
+//   }
+//   const placaAssocContent = document.querySelector('.placaAssocContent');
+//   const tbodyPlacaResult = document.querySelector('#tbodyPlacaResult');
+//   placaAssocContent.style.display = 'none';
+//   tbodyPlacaResult.innerHTML = '';
+// }
 
 // modal ver detalle
 const modalVerMas = instanceModal('#modalVerMas', options);
@@ -548,38 +548,38 @@ const respuestaPlaca = document.querySelector('#respuestaPlaca');
 // });
 
 // Validad cantidad sea digitada por numeros
-inputCantidad.addEventListener('change', (e) => {
-  e.stopPropagation();
-  let cantidad = e.target.value;
+// inputCantidad.addEventListener('change', (e) => {
+//   e.stopPropagation();
+//   let cantidad = e.target.value;
 
-  if (!validarCantidad(cantidad)) {
-    initAlert('Cantidad digitada no permitida', 'warning');
-    e.target.value = '';
-    return;
-  }
-});
+//   if (!validarCantidad(cantidad)) {
+//     initAlert('Cantidad digitada no permitida', 'warning');
+//     e.target.value = '';
+//     return;
+//   }
+// });
 
-elm_serie.addEventListener('change', (e) => {
-  e.stopPropagation();
-  let serie = e.target.value;
+// elm_serie.addEventListener('change', (e) => {
+//   e.stopPropagation();
+//   let serie = e.target.value;
 
-  if (!validarSerie(serie)) {
-    initAlert('Solo esta permitido el - en este campo', 'warning', toastOptions);
-    elm_serie.value = '';
-    return;
-  }
-});
+//   if (!validarSerie(serie)) {
+//     initAlert('Solo esta permitido el - en este campo', 'warning', toastOptions);
+//     elm_serie.value = '';
+//     return;
+//   }
+// });
 
-// Validad numero de placa
-elm_placa.addEventListener('change', (e) => {
-  e.stopPropagation();
-  let placa = e.target.value;
-  if (!validarCantidad(placa)) {
-    initAlert('Número de placa digiado incorrecto', 'warning', toastOptions);
-    e.target.value = '';
-    return;
-  }
-});
+// // Validad numero de placa
+// elm_placa.addEventListener('change', (e) => {
+//   e.stopPropagation();
+//   let placa = e.target.value;
+//   if (!validarCantidad(placa)) {
+//     initAlert('Número de placa digiado incorrecto', 'warning', toastOptions);
+//     e.target.value = '';
+//     return;
+//   }
+// });
 
 // Mapeo de elementos del formulario registrar.
 const fieldLabels = {
@@ -625,10 +625,10 @@ const opcionalFielLabelsRegistrar = [
   'elm_ma_cod',
 ];
 
-const checkboxTp = document.querySelectorAll('input[name="elm_cod_tp_elemento"]');
-function validateValueChecked(inputRadio) {
-  return Array.from(inputRadio).some((radio) => radio.checked);
-}
+// const checkboxTp = document.querySelectorAll('input[name="elm_cod_tp_elemento"]');
+// function validateValueChecked(inputRadio) {
+//   return Array.from(inputRadio).some((radio) => radio.checked);
+// }
 
 /**
  * Validar la serie o codigo que se este digitando por el usuario para evitar duplicados
@@ -637,144 +637,144 @@ function validateValueChecked(inputRadio) {
  * @param {string} [action=""]
  * @param {{}} [data=""]
  */
-const validateDisponibilidad = async ({
-  action = '',
-  serie = '',
-  codigo = '',
-  isRegistrar,
-} = {}) => {
-  let parameters = {};
-  // Valido que el balor de registrar sea false
-  parameters = { action, serie, isRegistrar };
+// const validateDisponibilidad = async ({
+//   action = '',
+//   serie = '',
+//   codigo = '',
+//   isRegistrar,
+// } = {}) => {
+//   let parameters = {};
+//   // Valido que el balor de registrar sea false
+//   parameters = { action, serie, isRegistrar };
 
-  if (typeof isRegistrar !== 'boolean') {
-    initAlert('Flag (bandera) definida incorrectamente', 'error', toastOptions);
-    return;
-  }
+//   if (typeof isRegistrar !== 'boolean') {
+//     initAlert('Flag (bandera) definida incorrectamente', 'error', toastOptions);
+//     return;
+//   }
 
-  if (!isRegistrar) {
-    parameters = {
-      ...parameters,
-      codigo,
-    };
-  }
+//   if (!isRegistrar) {
+//     parameters = {
+//       ...parameters,
+//       codigo,
+//     };
+//   }
 
-  if (!serie || !action) return;
+//   if (!serie || !action) return;
 
-  const responseValidate = await getData(
-    'modules/elementos/controller/elementosController.php',
-    'GET',
-    parameters
-  );
-  // Serie No existe, es decir, disponible para su creación
-  if (responseValidate.status === 204) return true;
+//   const responseValidate = await getData(
+//     'modules/elementos/controller/elementosController.php',
+//     'GET',
+//     parameters
+//   );
+//   // Serie No existe, es decir, disponible para su creación
+//   if (responseValidate.status === 204) return true;
 
-  // Serie existe, es decir, no disponible para su creación.
-  if (!responseValidate.status) {
-    initAlert(responseValidate.message, 'info', toastOptions);
-    return false;
-  }
+//   // Serie existe, es decir, no disponible para su creación.
+//   if (!responseValidate.status) {
+//     initAlert(responseValidate.message, 'info', toastOptions);
+//     return false;
+//   }
 
-  // Retornamos en esta sección false para esperar que siempre lo falle, es decir, no disponible para su creación.
-  return false;
-};
+//   // Retornamos en esta sección false para esperar que siempre lo falle, es decir, no disponible para su creación.
+//   return false;
+// };
 
-const renderSelectPlacas = async (action = '') => {
-  let responsePlacas = await getData(
-    'modules/elementos/controller/elementosController.php',
-    'GET',
-    { action: action }
-  );
-  return responsePlacas.data.data;
-};
+// const renderSelectPlacas = async (action = '') => {
+//   let responsePlacas = await getData(
+//     'modules/elementos/controller/elementosController.php',
+//     'GET',
+//     { action: action }
+//   );
+//   return responsePlacas.data.data;
+// };
 
 // Enviar datos del formulario.
-addElementForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  e.stopPropagation();
+// addElementForm.addEventListener('submit', async (e) => {
+//   e.preventDefault();
+//   e.stopPropagation();
 
-  const formElements = new FormData(e.target);
-  const dataObj = Object.fromEntries(formElements.entries());
-  delete dataObj.placaRadio;
+// const formElements = new FormData(e.target);
+// const dataObj = Object.fromEntries(formElements.entries());
+// delete dataObj.placaRadio;
 
-  // Capturo los valores de los select marca, categoria y departamento.
-  const selectCategoriasHidden = document.querySelector('#selectCategoriasHidden');
-  const selectCategorias = document.querySelector('#selectCategorias');
-  selectCategoriasHidden.value = selectCategorias.value;
+// // Capturo los valores de los select marca, categoria y departamento.
+// const selectCategoriasHidden = document.querySelector('#selectCategoriasHidden');
+// const selectCategorias = document.querySelector('#selectCategorias');
+// selectCategoriasHidden.value = selectCategorias.value;
 
-  const selectMarcasHidden = document.querySelector('#selectMarcaHidden');
-  const selectMarcas = document.querySelector('#selectMarca');
-  selectMarcasHidden.value = selectMarcas.value;
+// const selectMarcasHidden = document.querySelector('#selectMarcaHidden');
+// const selectMarcas = document.querySelector('#selectMarca');
+// selectMarcasHidden.value = selectMarcas.value;
 
-  const selectAreaHidden = document.querySelector('#selectAreaHidden');
-  const selectAreas = document.querySelector('#selectAreas');
-  selectAreaHidden.value = selectAreas.value;
+// const selectAreaHidden = document.querySelector('#selectAreaHidden');
+// const selectAreas = document.querySelector('#selectAreas');
+// selectAreaHidden.value = selectAreas.value;
 
-  // Agrego los valores seleccionados al objeto.
-  dataObj['elm_ma_cod'] = selectMarcasHidden.value;
-  dataObj['elm_categoria'] = selectCategoriasHidden.value;
-  dataObj['elm_area_cod'] = selectAreaHidden.value;
-  // Validar si la opción asociar placa o nueva placa ha sido seleccionado.
-  if (!validateValueChecked(nuevaPlaca)) {
-    initAlert(
-      'Debe seleccionar una opción de asociar placa o elemento con placa.',
-      'warning',
-      toastOptions
-    );
-    return;
-  }
+// // Agrego los valores seleccionados al objeto.
+// dataObj['elm_ma_cod'] = selectMarcasHidden.value;
+// dataObj['elm_categoria'] = selectCategoriasHidden.value;
+// dataObj['elm_area_cod'] = selectAreaHidden.value;
+// Validar si la opción asociar placa o nueva placa ha sido seleccionado.
+// if (!validateValueChecked(nuevaPlaca)) {
+//   initAlert(
+//     'Debe seleccionar una opción de asociar placa o elemento con placa.',
+//     'warning',
+//     toastOptions
+//   );
+//   return;
+// }
 
-  // Validar si la opción tipo de elemento este seleccionada.
-  if (!validateValueChecked(checkboxTp)) {
-    initAlert('El tipo de elemento debe ser seleccionado', 'warning', toastOptions);
-    return;
-  }
+// // Validar si la opción tipo de elemento este seleccionada.
+// if (!validateValueChecked(checkboxTp)) {
+//   initAlert('El tipo de elemento debe ser seleccionado', 'warning', toastOptions);
+//   return;
+// }
 
-  // Valido la disponibilidad y niego en caso de que el elemento ya este en la bd.
-  const isDisponibleSerie = await validateDisponibilidad({
-    action: 'validateSerie',
-    serie: dataObj.elm_serie,
-    isRegistrar: true,
-  });
-  if (!isDisponibleSerie) return;
+// Valido la disponibilidad y niego en caso de que el elemento ya este en la bd.
+// const isDisponibleSerie = await validateDisponibilidad({
+//   action: 'validateSerie',
+//   serie: dataObj.elm_serie,
+//   isRegistrar: true,
+// });
+// if (!isDisponibleSerie) return;
 
-  mostrarConfirmacion(
-    'Registrar elemento',
-    '¿Estás seguro de registrar este elemento?',
-    async (respuesta) => {
-      try {
-        if (!respuesta) return;
-        //La respuesta puedo tranformarla en una función generica.
-        const responseAddElement = await sendData(
-          'modules/elementos/controller/elementosController.php',
-          'POST',
-          'registrar',
-          dataObj
-        );
+// mostrarConfirmacion(
+//   'Registrar elemento',
+//   '¿Estás seguro de registrar este elemento?',
+//   async (respuesta) => {
+//     try {
+//       if (!respuesta) return;
+//       //La respuesta puedo tranformarla en una función generica.
+//       const responseAddElement = await sendData(
+//         'modules/elementos/controller/elementosController.php',
+//         'POST',
+//         'registrar',
+//         dataObj
+//       );
 
-        if (!responseAddElement.status) {
-          initAlert(`${result.message}`, 'error', toastOptions);
-          return;
-        }
+//       if (!responseAddElement.status) {
+//         initAlert(`${result.message}`, 'error', toastOptions);
+//         return;
+//       }
 
-        initAlert('Elemento agreado exitosamente', 'success', {
-          toastOptions,
-        });
-        resetForm(e.target);
-        addElementModal.close();
-        addElementForm.reset();
-        renderSelectPlacas('placas').then((dataResult) => {
-          placas.length = 0;
-          placas = dataResult;
-        });
+//       initAlert('Elemento agreado exitosamente', 'success', {
+//         toastOptions,
+//       });
+//       resetForm(e.target);
+//       addElementModal.close();
+//       addElementForm.reset();
+//       renderSelectPlacas('placas').then((dataResult) => {
+//         placas.length = 0;
+//         placas = dataResult;
+//       });
 
-        renderElements({ type: currentType, page: 1 });
-      } catch (error) {
-        initAlert(`${error.message}`, 'error', toastOptions);
-      }
-    }
-  );
-});
+//       renderElements({ type: currentType, page: 1 });
+//     } catch (error) {
+//       initAlert(`${error.message}`, 'error', toastOptions);
+//     }
+//   }
+// );
+// });
 
 // Formulario del modal editarElemento
 const editarElementForm = document.querySelector('#editarElementForm');
@@ -969,14 +969,15 @@ descripcion_movimiento.addEventListener('input', (e) => {
 });
 
 // puedo ejecutar el callback que me permita reiniciar los campos del formulario.
-closeModal(addElementModal, cerrarModalBtn, () => {
-  // Si existe el modal, traiga el selector form que se encuentra de manera interna.
-  if (addElementModal) {
-    const modalForm = addElementModal.el.querySelector('form');
-    resetForm(modalForm);
-    modalForm.reset();
-  }
-});
+// closeModal(addElementModal, cerrarModalBtn, () => {
+//   // Si existe el modal, traiga el selector form que se encuentra de manera interna.
+//   if (addElementModal) {
+//     const modalForm = addElementModal.el.querySelector('form');
+//     resetForm(modalForm);
+//     modalForm.reset();
+//   }
+// });
+
 // closeModal();
 // const modalCerrarVerMas = document.querySelector('#modalCerrarVerMas');
 // closeModal(modalVerMas, modalCerrarVerMas);
@@ -987,7 +988,7 @@ closeModal(addElementModal, cerrarModalBtn, () => {
 // closeModal(modalEditarElemento, cerrarModalEditar);
 
 // Formulario del modal addElement
-const modalForm = document.querySelector('#addElementForm');
+// const modalForm = document.querySelector('#addElementForm');
 
 document.addEventListener('DOMContentLoaded', () => {
   //Renderizado de los elementos
@@ -996,27 +997,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const tipo_movimiento = document.querySelector('#tipo_movimiento');
 
   // Hago esto para evitar que mi función DOOM content loader sea asincrona.
-  renderSelectPlacas('placas').then((dataResult) => {
-    placas.length = 0;
-    placas = dataResult;
-  });
-  M.FormSelect.init(elemsSelect);
-  M.FormSelect.init(selectCategorias);
-  M.FormSelect.init(selectMarcas);
-  M.FormSelect.init(selectTpElemento);
-  M.FormSelect.init(undMedida);
-  M.FormSelect.init(tipo_movimiento);
+  // renderSelectPlacas('placas').then((dataResult) => {
+  //   placas.length = 0;
+  //   placas = dataResult;
+  // });
+
+  // M.FormSelect.init(elemsSelect);
+  // M.FormSelect.init(selectCategorias);
+  // M.FormSelect.init(selectMarcas);
+  // M.FormSelect.init(selectTpElemento);
+  // M.FormSelect.init(undMedida);
+  // M.FormSelect.init(tipo_movimiento);
 
   // Inicializo todos los modales.
-  const modals = document.querySelectorAll('.modal');
-  M.Modal.init(modals);
-  const elems = document.querySelectorAll('.tooltipped');
-  M.Tooltip.init(elems);
-  const infoTpMovimiento = document.querySelector('#infoTpMvnto');
-  initTooltip(
-    infoTpMovimiento,
-    tooltipOptions,
-    'Compra: agregar cantidad al elemento \n Regresión: reducir cantidad al elemento'
-  );
-  initTooltip(btnAddModalElements, tooltipOptions, 'Agregar elemento', 'top');
+  // const modals = document.querySelectorAll('.modal');
+  // M.Modal.init(modals);
+  // const elems = document.querySelectorAll('.tooltipped');
+  // M.Tooltip.init(elems);
+  // const infoTpMovimiento = document.querySelector('#infoTpMvnto');
+  // initTooltip(
+  //   infoTpMovimiento,
+  //   tooltipOptions,
+  //   'Compra: agregar cantidad al elemento \n Regresión: reducir cantidad al elemento'
+  // );
+  // initTooltip(btnAddModalElements, tooltipOptions, 'Agregar elemento', 'top');
 });

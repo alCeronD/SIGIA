@@ -84,6 +84,9 @@ export const buttons = {
   get btnAddElement() {
     return document.querySelector('#btnAddElement'); // boton de agregar elemento
   },
+  get btnCloseModalAddElement() {
+    return document.querySelector('#cerrarModalRegistrar');
+  },
 };
 
 export const closeButtons = {
@@ -91,15 +94,11 @@ export const closeButtons = {
     return document.querySelector('#cerrarModalRegistrar'); // cerrar modal del registrar elemento
   },
 };
-
 export const formsAddElement = {
   get formulario() {
     return document.querySelector('#addElementForm');
   },
   inputs: {
-    // get nuevaPlacaRadio() {
-    //   return document.querySelectorAll('input[name="placaRadio"]');
-    // },
     get placaRadioGroup() {
       return document.querySelectorAll('input[name="placaRadio"]'); // radio button con el name placa radio para determinar si el usuario eligio "placa nueva" o "asociar placa", este name esta en el selector selectPlacaRadio y selectNuevaPlacaRadio
     },

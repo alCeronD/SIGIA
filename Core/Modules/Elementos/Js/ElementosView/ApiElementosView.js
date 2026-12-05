@@ -79,11 +79,91 @@ export class ApiElementosView {
     }
   }
 
+  /**
+   * Establecemos el serial nuevo del elemento
+   *
+   * @async
+   * @param {string} [placa='']
+   * @returns {unknown}
+   */
   async setSerial(placa = '') {
     try {
       if (!placa) return;
       const response = await this.#httpd.sendData(`${urlModulo}setSerial`, METHOD.POST, placa);
       return response;
-    } catch (error) {}
+    } catch (error) {
+      return error.message;
+    }
+  }
+
+  async isSerieAvailable({ elm_serie = '', isRegistrar = false, codigo = '' } = {}) {
+    let parameters = {};
+    // Valido que el balor de registrar sea false
+    parameters = { elm_serie, isRegistrar, codigo };
+
+    if (typeof isRegistrar !== 'boolean') {
+      // initAlert('Flag (bandera) definida incorrectamente', 'error');
+      return {
+        status: false,
+        message: 'Flag (bandera) definida incorrectamente',
+      };
+    }
+
+    if (!isRegistrar) {
+      parameters = {
+        ...parameters,
+        codigo,
+      };
+    }
+
+    if (!elm_serie) {
+      return {
+        status: false,
+        message: 'Serie incorrecta',
+      };
+    }
+
+    const response = await this.#httpd.sendData(
+      `${urlModulo}isSerieAvailable`,
+      METHOD.POST,
+      parameters
+    );
+
+    if (response.status === 204) {
+      return {
+        status: true,
+        message: 'Disponible para su creacion',
+      };
+    }
+    // Serie existe, es decir, no disponible para su creación.
+    if (!response.status) {
+      return {
+        status: false,
+        message: response.data.message,
+      };
+    }
+
+    // Retornamos en esta sección false para esperar que siempre lo falle, es decir, no disponible para su creación.
+    return {
+      status: false,
+      message: 'LLego aca',
+    };
+  }
+
+  async createElement(objData) {
+    try {
+      const responseStore = await this.#httpd.sendData(`${urlModulo}store`, METHOD.POST, objData);
+      if (!responseStore.status) throw new Error(responseStore.message);
+
+      return {
+        status: true,
+        message: responseStore.message,
+      };
+    } catch (error) {
+      return {
+        status: false,
+        message: error.message,
+      };
+    }
   }
 }

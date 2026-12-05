@@ -10,3 +10,6 @@ define('ELM_FU_ELMVIEW', 'elementosView'); # funcion del controlador ElementosMa
 define('ELM_ELEMENTOS_MAIN', 'ElementosMain');
 
 // Strings
+
+// message
+define('ELM_MSG_CREATED', 'Elemento creado con exito');

@@ -6,8 +6,8 @@ export class Validator {
       message: 'El documento debe contener solo números (5 a 15 caracteres).',
     },
     placa: {
-      // Modificado para poner un límite sano (ej. 1 a 10 dígitos) según tu TODO
-      regex: /^\d{1,10}$/,
+      // Modificado para poner un límite sano (ej. 1 a 20 dígitos)
+      regex: /^\d{1,20}$/,
       message: 'La placa debe contener solo números y máximo 10 caracteres.',
     },
     cantidad: {
@@ -147,7 +147,7 @@ export class Validator {
   }
 
   /**
-   * Function para obtener el mensaje dependiendo de la regla.
+   * Getter para obtener el mensaje dependiendo de la regla.
    *
    * @static
    * @param {{ rule: any; }} param0

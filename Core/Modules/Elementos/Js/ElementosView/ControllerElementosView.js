@@ -3,23 +3,31 @@ import {
   METHOD,
   Render,
   StorageHelper,
+  Validator,
   addClassItem,
+  closeModal,
   createCheckboxex,
   createI,
   debounce,
   initAlert,
+  mostrarConfirmacion,
+  openModal,
 } from '../../../../../public/assets/js/utils/index.js';
 import { ApiElementosView } from './ApiElementosView.js';
 import {
+  resetFormAddElement,
   setEstadoFiltro,
+  validateValueChecked,
   viewPlacaInputs,
   viewTpElementoInputs,
 } from './FunctionsElementosView.js';
 import {
+  buttons,
   estadoFiltros,
   filtroTipo,
   formsAddElement,
   inputBusqueda,
+  modals,
   tableElements,
   typeElements,
   urlModulo,
@@ -149,7 +157,7 @@ export class ElementosViewController {
       id: 'selectAreas',
       textLabel: 'Departamento asociado',
       textOption: 'Seleccione una opcion',
-      name: 'areas',
+      name: 'elm_area_cod',
     });
 
     this.#Render.renderSelects({
@@ -158,7 +166,7 @@ export class ElementosViewController {
       id: 'selectCategorias',
       textLabel: 'Categoria asociada',
       textOption: 'Seleccione una opcion',
-      name: 'categorias',
+      name: 'elm_categoria',
     });
 
     this.#Render.renderSelects({
@@ -167,7 +175,7 @@ export class ElementosViewController {
       id: 'selectMarcas',
       textLabel: 'Marca del elemento',
       textOption: 'Seleccione una opcion',
-      name: 'marcas',
+      name: 'elm_ma_cod',
     });
 
     InitComponents.initSelect();
@@ -181,6 +189,9 @@ export class ElementosViewController {
     this.#bindToggleTpElemento();
     this.#bindSearchPlaca();
     this.#bindPaginateSearchPlaca();
+    this.#bindsCloseOpenModalAddElement();
+    this.#bindChangeListeners();
+    this.#submitFormAddElement();
   }
 
   /** Listener para buscar un elemento */
@@ -269,6 +280,16 @@ export class ElementosViewController {
           return;
         }
 
+        // Antes de ejecutar la solicitud, validamos el tipo de dato.
+        if (!Validator.validateRule({ value: placaValue, rule: 'placa' })) {
+          initAlert(
+            'Solo se permiten 15 caracteres como maximo y no se permiten letras.',
+            'warning'
+          );
+          e.target.value = '';
+          return;
+        }
+
         this.#currentSearchPlaca = {
           [placaKey]: placaValue,
           pagina: 1,
@@ -276,6 +297,45 @@ export class ElementosViewController {
         this.#renderSearchPlaca(this.#currentSearchPlaca);
       }, 500)
     );
+  }
+
+  /** Funcionalidad para implementar los eventos change de la funcionada Crear elemento */
+  #bindChangeListeners() {
+    formsAddElement.inputs.inputCantidad.addEventListener('change', (e) => {
+      e.stopPropagation();
+      let cantidad = e.target.value;
+
+      if (!Validator.validateRule({ value: cantidad, rule: 'cantidad' })) {
+        initAlert('Cantidad digitada no permitida', 'warning');
+        e.target.value = '';
+        return;
+      }
+    });
+
+    formsAddElement.inputs.inputSerie.addEventListener('change', (e) => {
+      e.stopPropagation();
+      let serie = e.target.value;
+
+      if (!Validator.validateRule({ value: serie, rule: 'serie' })) {
+        initAlert(
+          'Solo esta permitido el caracter (-) en este campo, ejemplo: 123456-n',
+          'warning'
+        );
+        e.target.value = '';
+        return;
+      }
+    });
+
+    formsAddElement.inputs.inputPlaca.addEventListener('change', (e) => {
+      e.stopPropagation();
+      let placa = e.target.value;
+
+      if (!Validator.validateRule({ value: placa, rule: 'placa' })) {
+        initAlert('Solo se permiten 15 caracteres como maximo y no se permiten letras.', 'warning');
+        e.target.value = '';
+        return;
+      }
+    });
   }
 
   /**
@@ -351,7 +411,101 @@ export class ElementosViewController {
     }
   }
 
-  #submitFormAddElement() {}
+  /** Abrir y cerrar el modal de crear elemento */
+  #bindsCloseOpenModalAddElement() {
+    // button de accion para desplegar el modal de crear elemento nuevo.
+    buttons.btnAddElement.addEventListener('click', (f) => {
+      openModal(modals.addElement);
+    });
+
+    closeModal(modals.addElement, buttons.btnCloseModalAddElement, () => {
+      resetFormAddElement(modals.addElement);
+    });
+  }
+
+  /** Limpieza de las propiedades de los botones establecidos, esto para que no se rendericen en el lugar incorrecto */
+  #resetProperties() {
+    this.#Render.objBotones = {}; //accedemos a la propiedad de la clase render, esta propiedad es una propiedad privada de la clase, usamos el setter para ajustar.
+    // this.#Render.objRenderData = {};
+  }
+
+  /** Crear elemento */
+  #submitFormAddElement() {
+    // Enviar datos del formulario.
+    formsAddElement.formulario.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const formElements = new FormData(e.target);
+      const dataObj = Object.fromEntries(formElements.entries());
+      delete dataObj.placaRadio; //Eliminamos la propiedad radio button que permite seleccionar si es asociar placa o nueva placa
+
+      // Validar si la opción asociar placa o nueva placa ha sido seleccionado.
+      if (!validateValueChecked(formsAddElement.inputs.placaRadioGroup)) {
+        initAlert('Debe seleccionar una opción de asociar placa o elemento con placa.', 'warning');
+        return;
+      }
+
+      // Validar si la opción tipo de elemento este seleccionada.
+      if (!validateValueChecked(formsAddElement.inputs.tpElementoGroup)) {
+        initAlert('El tipo de elemento debe ser seleccionado', 'warning');
+        return;
+      }
+
+      // Valido la disponibilidad y niego en caso de que el elemento ya este en la bd.
+      const isDisponibleSerie = await this.#Api.isSerieAvailable({
+        elm_serie: dataObj.elm_serie,
+        isRegistrar: true,
+      });
+      if (!isDisponibleSerie.status) {
+        initAlert(isDisponibleSerie.message, 'info');
+        return;
+      }
+      mostrarConfirmacion(
+        'Registrar elemento',
+        '¿Estás seguro de registrar este elemento?',
+        async (respuesta) => {
+          try {
+            if (!respuesta) return;
+            //La respuesta puedo tranformarla en una función generica.
+            const responseAddElement = await this.#storeAddElement(dataObj);
+
+            if (!responseAddElement.status) {
+              throw new Error(responseAddElement.message);
+              return;
+            }
+
+            modals.addElement.style.display = 'none'; //ocultar modal
+            resetFormAddElement(e.target);
+            this.#resetProperties(); //limpiamos las propiedades de los botones de accion en caso de que se requieren un nuevo renderizado.
+            this.render(this.#objSearch);
+            initAlert(responseAddElement.message, 'success');
+            return;
+          } catch (error) {
+            initAlert(`${error.message}`, 'error');
+            return;
+          }
+        }
+      );
+    });
+  }
+
+  /** Funcion auxiliar para enviar los datos a la api para su respectiva creacion de elemento */
+  async #storeAddElement(dataOjb = {}) {
+    try {
+      const responseAddElement = await this.#Api.createElement(dataOjb);
+      if (!responseAddElement.status) throw new Error(responseAddElement.message);
+      return {
+        status: true,
+        message: responseAddElement.message,
+      };
+    } catch (error) {
+      return {
+        status: false,
+        message: error.message,
+      };
+    }
+  }
 
   set objSearch(data) {
     this.#objSearch = data;

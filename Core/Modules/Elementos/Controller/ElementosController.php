@@ -1,6 +1,8 @@
 <?php
+
 require_once __DIR__ . '/../../../Helpers/Const.php';
 require_once __DIR__ . '/../../../Helpers/Autoload.php';
+require_once __DIR__ . '/../Const/ElementosConst.php';
 
 
 class ElementosController implements CrudInterface
@@ -265,37 +267,29 @@ class ElementosController implements CrudInterface
     {
         throw new \Exception('Not implemented');
     }
+
+    //agregar elemento a la bd.
     public function store()
     {
         try {
+
+            header(CONTENT_TYPE);
+            $data = UtilsFunctions::returnGetDecode();
+            $data = UtilsFunctions::deleteSpace($data);
+            $data['elm_cod_estado'] = 1; //estado disponible
+            $dataPrepare[CR_DATA] = $data;
+            $responseStore = $this->Elementos->insert($data)->prepareSql($dataPrepare)->get();
+            if (!$responseStore[CR_STATUS]) {
+                $dataResponse = DatabaseHandler::validateResponse($responseStore);
+                Response::responseRequest($dataResponse[CR_CODE_RESPONSE], false, $dataResponse[CR_MESSAGE], []);
+                return;
+            }
+
+
+            Response::responseRequest(HttpStatus::CREATED, true, ELM_MSG_CREATED);
         } catch (\Exception $th) {
             Response::responseRequest($th->getCode(), false, $th->getMessage());
         }
-    }
-    // public function getPlacas(String $value = '')
-    // {
-    //     $data = $this->modeloElemento->getAllPlacas();
-    //     if (!$data) {
-    //         Response::fail('no hay registros', $data);
-    //     }
-    //     Response::success('placas y seriales', $data);
-    // }
-    //agregar elemento a la bd.
-    public function addElement(array $data = [])
-    {
-
-        foreach ($data as $key => $value) {
-
-            // Valido si no se ha enviado nada en la serie para establecerla como NULL.
-            if ($key == 'elm_serie' && empty($value))  $data['elm_serie'] = null;
-            if ($key == 'elm_categoria' && empty($value)) $data['elm_categoria'] = (int) 1;
-            if ($key == 'elm_ma_cod' && empty($value)) $data['elm_ma_cod'] = (int) 1;
-        }
-
-        if (!$result = $this->modeloElemento->insertarElemento($data)) {
-            Response::fail('error al ejecuutar proceso', $result);
-        }
-        Response::success('registro adicionado con exito', $result);
     }
 
     /**
@@ -307,7 +301,6 @@ class ElementosController implements CrudInterface
     {
 
         try {
-            validatePermisos('elementos', 'editarElemento');
             $obligatorios = ['elm_cod', 'elm_placa', 'elm_serie', 'elm_nombre', 'elm_area_cod', 'elm_ma_cod', 'elm_cod_tp_elemento'];
 
             $keysMensaje = [
@@ -380,7 +373,6 @@ class ElementosController implements CrudInterface
     public function editarExistencia(array $data = [])
     {
         try {
-            validatePermisos('elementos', 'editarExistencia');
 
             if (!is_array($data)) throw new Exception("Tipo de dato recibido no válido.");
 
@@ -415,93 +407,55 @@ class ElementosController implements CrudInterface
     }
 
     /**
-     * getResultValidateSerie - Función de controlador para capturar la respuesta de validar la disponibilidad de la serie digitada por el usuario, devolver respuesta al usuario, true, significa que existe el elemento en la base de datos, por ende, no debe de registrarse con esa serie, false si es false, no devolver nada.
-     * @param string $serie - serie del elemento
-     * @param int $codigo - Codigo del elemento
-     * @param bool $isRegistrar - flag para realizar la validación, siendo un insert o un update, False si es para insert, true si es para update.
+     * isSerieAvailable - Función de controlador para capturar la respuesta de validar la disponibilidad de la serie digitada por el usuario, devolver respuesta al usuario, true, significa que existe el elemento en la base de datos, por ende, no debe de registrarse con esa serie, false si es false, no devolver nada.
      * @return void
      */
-    public function getResultValidateSerie(String $serie = "", int $codigo = 0, bool $isRegistrar = true)
+    public function isSerieAvailable()
     {
 
         try {
-            if (empty($serie)) throw new Exception("Serie del elemento no valida");
+            header(CONTENT_TYPE);
+            $data = UtilsFunctions::returnGetDecode();
+            $elm_cod = isset($data['elm_cod']) ? (int) $data['elm_cod'] : null;
+            if (!$data['isRegistrar'] && is_null($elm_cod)) {
+                throw new Exception("codigo y flag incorrectas", HttpStatus::BAD_REQUEST);
+            }
 
-            if ($isRegistrar) {
-                $result = $this->modeloElemento->validateSerie(serie: $serie);
+            if (empty($data)) throw new Exception("Datos enviados incorrectos", HttpStatus::NOT_FOUND);
+
+            $sqlAvailable = null;
+            // usando la flag determinamos si ejecutamos una consulta u otra ya que al registrar el elemento solo requerimos saber la exitencia de la serie serie, al editar tanto la placa como la serie
+            if ($data['isRegistrar']) {
+                $dataPrepare[CR_DATA] = ['elm_serie' => $data['elm_serie']];
+                $sqlAvailable = $this->Elementos->select(['elm_serie'])
+                    ->from()
+                    ->where(['elm_serie', '=', $data['elm_serie']]);
             } else {
-                if (empty($codigo)) throw new Exception("Código incorrecto");
-                $result = $this->modeloElemento->validateSerie(serie: $serie, codigo: $codigo, isRegistrar: $isRegistrar);
+                $dataPrepare[CR_DATA] = ['elm_serie' => $data['elm_serie'], 'elm_cod' => $elm_cod];
+
+                $sqlAvailable = $this->Elementos->select(['elm_serie'])
+                    ->from()
+                    ->where(['elm_serie', '=', $data['elm_serie']])
+                    ->where(['elm_cod', '!=', $elm_cod]);
             }
 
-            if ($result['status']) {
-                throw new Exception("La serie " . $result['data'] . " Ya está registrada en la base de datos");
+            $sqlAvailable = $sqlAvailable->prepareSql($dataPrepare)->get();
+
+            if (count($sqlAvailable) > 0) {
+                throw new Exception("La serie {$data['elm_serie']} ya esta registrado en la base de datos", HttpStatus::CONFLICT);
             }
 
-            // TODO: debo de modificar la forma de aplicar los response.
-            $response = [
-                'status' => false,
-                'message' => 'Serie disponible',
-                'data' => $result
-            ];
-            http_response_code(204);
-            echo json_encode($response, JSON_PRETTY_PRINT);
-            exit();
+            Response::responseRequest(HttpStatus::NO_CONTENT, true, "Serie disponible para registro");
         } catch (Exception $th) {
             $result = [
                 'status' => false,
                 'message' => $th->getMessage(),
-                'data' => []
             ];
-
-            Response::fail($result['message'], $result);
+            Response::responseRequest($th->getCode(), false, "", $result);
         }
     }
 }
 
-// $elementosController = new ElementosController();
-// if (!empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
-
-//     if ($_SERVER['REQUEST_METHOD'] == 'GET') {
-
-//         $case = $_GET['action'] ?? '';
-//         //valor de la página, por defecto, es la página #1.
-//         $pages = (int) ($_GET['pages'] ?? 1);
-
-//         // Esto se puede cambiar, en ves de switch case, arreglo con su calve y valor y ahí validar la información.
-//         switch ($case) {
-//             case 'placas':
-//                 if (method_exists($elementosController, 'getPlacas')) {
-//                     $elementosController->getPlacas($case);
-//                 }
-
-//                 break;
-
-//             case 'validateSerie':
-//                 if ($_GET['isRegistrar'] === 'true') {
-//                     $isRegistrar = true;
-//                 } else {
-//                     $isRegistrar = false;
-//                 }
-
-//                 $serie = (string) $_GET['serie'];
-
-//                 if (method_exists($elementosController, 'getResultValidateSerie')) {
-//                     if ($isRegistrar) {
-//                         $elementosController->getResultValidateSerie(serie: $serie, isRegistrar: $isRegistrar);
-//                     } else {
-//                         $codigo = (int) $_GET['codigo'];
-//                         $elementosController->getResultValidateSerie($serie, $codigo, $isRegistrar);
-//                     }
-//                 }
-//                 break;
-
-
-//             default:
-//                 Response::fail('error de acción.');
-//                 break;
-//         }
-//     }
 
 //     if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 //         $input = file_get_contents("php://input");

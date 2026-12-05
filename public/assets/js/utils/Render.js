@@ -57,6 +57,7 @@ export class Render {
       if (Object.entries(buttons).length != 0) {
         this.#objBotones = { ...buttons };
       }
+
       let fragmentBody = document.createDocumentFragment();
       this.#data = { ...data };
       this.objRenderData = params;
@@ -99,7 +100,8 @@ export class Render {
    */
   createButtons(idRow = '', fullRow = {}) {
     let tdOptions = document.createElement('td');
-    for (const [key, value] of Object.entries(this.objBotones)) {
+    // console.log(this.#objBotones);
+    for (const [key, value] of Object.entries(this.#objBotones)) {
       let buttons = createBtn(key);
 
       // validamos si el value es una function o en su defecto solo texto, si es una function, ejecutar.
@@ -425,6 +427,10 @@ export class Render {
 
   set dataPaginate(paginate) {
     this.#dataPaginate = paginate;
+  }
+
+  set objBotones(buttons) {
+    this.#objBotones = buttons;
   }
 
   get objBotones() {

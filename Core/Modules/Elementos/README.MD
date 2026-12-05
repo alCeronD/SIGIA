@@ -47,6 +47,10 @@
   - [ ] addicionar funcionalidad store
     - [ ] implementar eventos listener dentro del controlador
       - [x] agregado asociar placa o nueva placa en el formulario
+      - [x] implementar funcionalidad `isValidate`
+      - [ ] implementar eventos change para los input
+      - [ ] implementar validacion de datos de campos obligatorios u opcionales
+      - [ ] bug: arreglar el bug de duplicado en placas cuando hacemos la opcion de "asociar placa" este nos devuelve doble registro
     - [ ] la validacion de los datos se hace con la clase Validator.
   - [ ] adicionar funcionalidad save
   - [ ] adicionar funcionalidad changeStatus

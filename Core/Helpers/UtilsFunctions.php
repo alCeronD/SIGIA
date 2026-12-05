@@ -118,7 +118,7 @@ class UtilsFunctions
     }
 
     /**
-     * Function para recorrer los datos y eliminar todos los espacios al inicio y al final de cada valor.
+     * Eliminamos los espacios al inicio y al final de cada campo de dato..
      *
      * @param array $datos
      * @return array

@@ -107,3 +107,50 @@ export function viewTpElementoInputs(status = false, elements) {
   // inicializamos el select de unidad de medida.
   InitComponents.initSelect();
 }
+
+/**
+ * Reiniciar el formulario de creacion de un nuevo elemento.
+ *
+ * @export
+ * @param {*} form
+ */
+export function resetFormAddElement(form) {
+  const inputs = form.querySelectorAll('input, textarea, select');
+
+  inputs.forEach((input) => {
+    if (input.type === 'checkbox' || input.type === 'radio') {
+      input.checked = false;
+      input.disabled = false;
+    } else if (input.tagName === 'SELECT') {
+      // oculto los elementos
+      const option = input.querySelector('option');
+      option.selected = 'selected';
+      option.disabled = 'disabled';
+      option.selectedIndex = 0;
+    } else {
+      input.value = '';
+      input.readOnly = false;
+    }
+  });
+
+  const tpElementoDiv = form.querySelector('.checkboxTpElemento');
+  if (tpElementoDiv) {
+    tpElementoDiv.style.display = 'none';
+  }
+  const placaAssocContent = document.querySelector('.placaAssocContent');
+  const tbodyPlacaResult = document.querySelector('#tbodyPlacaResult');
+  placaAssocContent.style.display = 'none';
+  tbodyPlacaResult.innerHTML = '';
+}
+
+/**
+ * Validamos que la opcion :'asociar placa', 'nueva placa', 'tipo de elemento' hayan sido seleccionados
+ *
+ * @export
+ * @param {*} inputRadio
+ * @returns {*}
+ */
+export function validateValueChecked(inputRadio = null) {
+  if (!inputRadio) return false;
+  return Array.from(inputRadio).some((radio) => radio.checked);
+}

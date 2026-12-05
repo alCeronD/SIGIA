@@ -57,81 +57,6 @@ class ElementosModel extends Crud
     //     return $elementos;
     // }
 
-
-
-
-
-
-    // Insertar nuevo elemento
-    // public function insertarElemento(array $datos = [])
-    // {
-    //     $sql = "INSERT INTO elementos (
-    //     elm_placa,
-    //     elm_serie,
-    //     elm_nombre,
-    //     elm_existencia,
-    //     elm_fecha_registro,
-    //     elm_sugerencia,
-    //     elm_observacion,
-    //     elm_uni_medida,
-    //     elm_cod_tp_elemento,
-    //     elm_cod_estado,
-    //     elm_area_cod,
-    //     elm_ma_cod,
-    //     elm_categoria
-    // ) VALUES (?, ?, ?, ?, NOW(), ?, ?, ?, ?, ?, ?,?,?)";
-
-    //     $stmt = $this->conn->prepare($sql);
-
-    //     if (!$stmt) {
-    //         return [
-    //             'message' => "Error en prepare: " . $this->conn->error,
-    //             'status' => false
-    //         ];
-    //     }
-
-    //     $placa = (int) $datos['elm_placa'];
-    //     $serie = $datos['elm_serie'];
-    //     $nombre = $datos['elm_nombre'];
-    //     $existencia = (int) $datos['elm_existencia'];
-    //     $sugerencia = $datos['elm_sugerencia'];
-    //     $observacion = $datos['elm_observacion'];
-    //     $unidadMedida = (int) $datos['elm_uni_medida'];
-    //     $tpElemento = (int) $datos['elm_cod_tp_elemento'];
-    //     $estado = 1; // fijo
-    //     $area = (int) $datos['elm_area_cod'];
-    //     $marca = (int) $datos['elm_ma_cod'];
-    //     $categoria = (int) $datos['elm_categoria'];
-
-    //     $stmt->bind_param(
-    //         "ississiiiiii",
-    //         $placa,
-    //         $serie,
-    //         $nombre,
-    //         $existencia,
-    //         $sugerencia,
-    //         $observacion,
-    //         $unidadMedida,
-    //         $tpElemento,
-    //         $estado,
-    //         $area,
-    //         $marca,
-    //         $categoria
-    //     );
-
-    //     if (!$stmt->execute()) {
-    //         return [
-    //             'message' => "Error al ejecutar la consulta:  $stmt->error",
-    //             'status' => false
-    //         ];
-    //     }
-
-    //     return [
-    //         'message' => 'Registro exitoso',
-    //         'status' => true
-    //     ];
-    // }
-
     // Actualizar elemento sin modificar placa ni tipo (solo otros campos)
     // public function actualizarElemento(array $data = [])
     // {
@@ -240,34 +165,6 @@ class ElementosModel extends Crud
     //         'message' => $nuevoEstado === 1 ? "elemento disponible" : "elemento inhabilitado",
     //         'status' => true
     //     ];
-    // }
-    // Buscar elementos activos (devolutivo o consumible)//
-    // public function searchElements($tipoElemento = 1)
-    // {
-    //     $query = "SELECT
-    //         e.*,
-    //         a.ar_cod,
-    //         a.ar_nombre,
-    //         ee.est_nombre
-    //     FROM
-    //         elementos e
-    //     JOIN areas a ON e.elm_area_cod = a.ar_cod
-    //     JOIN estados_elementos ee ON e.elm_cod_estado = ee.est_el_cod
-    //     WHERE ee.est_el_cod = 1
-    //       AND elm_cod_tp_elemento = ?
-    //       AND (e.elm_existencia IS NULL OR e.elm_existencia > 0)";
-
-    //     $stmt = $this->conn->prepare($query);
-    //     $stmt->bind_param("i", $tipoElemento);
-    //     $stmt->execute();
-    //     $result = $stmt->get_result();
-
-    //     $elementos = [];
-    //     while ($row = $result->fetch_assoc()) {
-    //         $elementos[] = $row;
-    //     }
-
-    //     return $elementos;
     // }
 
     // Hace parte de lógica solicitud prestamo, con esta función se actualiza el estado de en reserva a cancelado.
@@ -603,67 +500,6 @@ class ElementosModel extends Crud
     //             'message' => "error al ejecutar el procedimiento" . $th->getMessage(),
     //             'status' => false,
     //             'data' => []
-    //         ];
-    //     }
-    // }
-
-    // public function validateSerie(String $serie = "", int $codigo = 0, bool $isRegistrar = true)
-    // {
-    //     try {
-
-    //         if (empty($serie)) {
-    //             throw new InvalidArgumentException("La serie no debe estar vacia");
-    //         }
-
-
-    //         $sql = $isRegistrar ? "SELECT elm_serie FROM elementos WHERE elm_serie = ?" : "SELECT elm_serie FROM elementos WHERE elm_serie = ? AND elm_cod != ?";
-
-    //         $stmtSql = $this->conn->prepare($sql);
-    //         if (!$stmtSql) {
-    //             return [
-    //                 'status' => false,
-    //                 'message' => 'error al preparar la consulta' . $this->conn->error,
-    //                 'data' => []
-    //             ];
-    //         }
-
-    //         if ($isRegistrar) {
-    //             $stmtSql->bind_param("s", $serie);
-    //         } else {
-    //             $stmtSql->bind_param("si", $serie, $codigo);
-    //         }
-
-    //         if (!$stmtSql->execute()) {
-    //             return [
-    //                 'status' => false,
-    //                 'message' => 'error al preparar la consulta' . $this->conn->error,
-    //                 'data' => []
-    //             ];
-    //         }
-
-    //         $result = $stmtSql->get_result();
-
-    //         $data = $result->num_rows > 0 ? $result->fetch_assoc()['elm_serie'] : "";
-    //         $this->conn->close();
-
-
-    //         return [
-    //             'data' => $data,
-    //             'message' => $data == "" ? "No hay serie." : "Serie encontrada.",
-    //             'status' => $data == "" ? false : true
-    //         ];
-    //     } catch (InvalidArgumentException $f) {
-
-    //         return [
-    //             'data' => [],
-    //             'status' => false,
-    //             'message' => "error de serie" . $f->getMessage()
-    //         ];
-    //     } catch (Exception $e) {
-    //         return [
-    //             'data' => [],
-    //             'status' => false,
-    //             'message' => "error al ejecutar procedimiento " . $e->getMessage()
     //         ];
     //     }
     // }
