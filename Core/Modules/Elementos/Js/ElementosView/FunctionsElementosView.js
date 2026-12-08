@@ -28,7 +28,9 @@ export function viewPlacaInputs(isAssociating = false, elements) {
     serialPlacaAssoc,
     elmPlaca,
     elmSerie,
+    tHeaderPlacaResult,
     tbodyPlacaResult,
+    tfooterPlacaResult,
   } = elements;
 
   if (!isAssociating) {
@@ -66,6 +68,7 @@ export function viewPlacaInputs(isAssociating = false, elements) {
     searchPlaca.value = '';
     serialPlacaAssoc.value = '';
     tbodyPlacaResult.innerHTML = '';
+    tfooterPlacaResult.innerHTML = '';
   }
 }
 

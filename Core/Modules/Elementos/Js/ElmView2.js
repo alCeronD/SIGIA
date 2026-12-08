@@ -44,12 +44,12 @@ let currentType = typeElements.all;
 // const selectedPlaca = document.querySelector('#selectPlaca');
 // Input de unidad de medida.
 // const undMedida = document.querySelector('#undMedida');
-const tpElemento = document.querySelectorAll('input[name="elm_cod_tp_elemento"]');
+// const tpElemento = document.querySelectorAll('input[name="elm_cod_tp_elemento"]');
 // const checkboxTpElemento = document.querySelector('.checkboxTpElemento');
-const selectAreas = document.querySelector('#selectAreas');
-const selectCategorias = document.querySelector('#categoriaSelect');
-const selectMarcas = document.querySelector('#selectMarca');
-const selectTpElemento = document.querySelector('#selectTpElemento');
+// const selectAreas = document.querySelector('#selectAreas');
+// const selectCategorias = document.querySelector('#categoriaSelect');
+// const selectMarcas = document.querySelector('#selectMarca');
+// const selectTpElemento = document.querySelector('#selectTpElemento');
 // Input para buscar la placa.
 // const searchPlaca = document.querySelector('#searchPlaca');
 // Tabla de las placas
@@ -57,15 +57,15 @@ const selectTpElemento = document.querySelector('#selectTpElemento');
 // Aca voy a mostrar el resultado.
 // const tbodyPlacaResult = document.querySelector('#tbodyPlacaResult');
 // Formulario de envio de elemento.
-const addElementForm = document.querySelector('#addElementForm');
+// const addElementForm = document.querySelector('#addElementForm');
 // const placaAssocContent = document.querySelector('.placaAssocContent');
 // Input del serial que se va a asociar con la placa
-const serialPlacaAssoc = document.querySelector('#serialPlacaAssoc');
+// const serialPlacaAssoc = document.querySelector('#serialPlacaAssoc');
 // variable para guardar la cantidad disponible del elemento.
 let cantidadExistencia = null;
 // Campos de sugerencia y observación en registrar elemento
-const sugerenciaInput = document.querySelector('#sugerenciaInput');
-const observacionInput = document.querySelector('#observacionInput');
+// const sugerenciaInput = document.querySelector('#sugerenciaInput');
+// const observacionInput = document.querySelector('#observacionInput');
 // Input de cantidad del elemento
 // const inputCantidad = document.querySelector('#inputCantidad');
 // Inicializar el select de la unidad de medida.

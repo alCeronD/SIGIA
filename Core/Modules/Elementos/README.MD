@@ -44,15 +44,17 @@
 - [ ] Re factorizar todo el controlador y modelo de las transacciones del modulo elementos.
   - [x] Implementar getdata y acceso a la carpeta services de los diferentes modulos como categorias, marcas, departamentos.
   - [x] Renderizar marcas, areas, categorias en los selectores del formulario
-  - [ ] addicionar funcionalidad store
-    - [ ] implementar eventos listener dentro del controlador
+  - [x] addicionar funcionalidad store
+    - [x] implementar eventos listener dentro del controlador
       - [x] agregado asociar placa o nueva placa en el formulario
       - [x] implementar funcionalidad `isValidate`
-      - [ ] implementar eventos change para los input
-      - [ ] implementar validacion de datos de campos obligatorios u opcionales
-      - [ ] bug: arreglar el bug de duplicado en placas cuando hacemos la opcion de "asociar placa" este nos devuelve doble registro
-    - [ ] la validacion de los datos se hace con la clase Validator.
+      - [x] implementar eventos change para los input
+      - [x] implementar validacion de datos de campos obligatorios u opcionales
+      - [x] bug: arreglar el bug de duplicado en placas cuando hacemos la opcion de "asociar placa" este nos devuelve doble registro
+      - [x] la validacion de los datos se hace con la clase Validator.
+      - [x] validacion: validar campos obligatorios esten diligenciados
   - [ ] adicionar funcionalidad save
   - [ ] adicionar funcionalidad changeStatus
   - [ ] adicionar funcionalidad delete
 - [x] Ver si podemos acceder a las capas de servicio del modulo areas, categorias, marcas, etc.
+- [ ] buscar como evitamos el envio constante de peticiones con el evento onclick

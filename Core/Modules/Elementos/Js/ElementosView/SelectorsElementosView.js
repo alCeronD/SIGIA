@@ -23,48 +23,38 @@ export const estadoFiltros = {
 };
 
 // Mapeo de elementos del formulario registrar.
-export const fieldLabels = {
-  elm_placa: 'Placa',
-  elm_serie: 'Serie',
-  elm_nombre: 'Nombre del elemento',
-  elm_uni_medida: 'Unidad de medida',
-  elm_existencia: 'Existencia',
-  elm_observacion: 'Observaciones',
-  elm_sugerencia: 'Sugerencias',
-  elm_area_cod: 'Departamento',
-  elm_ma_cod: 'Marca',
-  elm_categoria: 'Categoria',
+export const fieldLabelsStore = {
+  inputs: {
+    elm_placa: 'Placa',
+    elm_serie: 'Serie',
+    elm_nombre: 'Nombre del elemento',
+    elm_uni_medida: 'Unidad de medida',
+    elm_existencia: 'Existencia',
+    elm_observacion: 'Observaciones',
+    elm_sugerencia: 'Sugerencias',
+    elm_area_cod: 'Departamento',
+    elm_ma_cod: 'Marca',
+    elm_categoria: 'Categoria',
+  },
+  inputsOptionals: ['elm_sugerencia', 'elm_observacion'],
 };
 
 // Mapeo de elementos del formulario editar.
-export const fieldLabelsEditar = {
-  elm_cod: 'Código del elemento',
-  elm_serie: 'Serie',
-  elm_nombre: 'Nombre del elemento',
-  elm_area_cod: 'Departamento',
-  elm_ma_cod: 'Marca',
-  elm_categoria: 'Categoria',
-  elm_cod_tp_elemento: 'Tipo de elemento',
-  elm_existencia: 'Existencia',
-  elm_observacion: 'Observación',
-  elm_sugerencia: 'Sugerencia',
+export const fieldLabelsSave = {
+  inputs: {
+    elm_cod: 'Código del elemento',
+    elm_serie: 'Serie',
+    elm_nombre: 'Nombre del elemento',
+    elm_area_cod: 'Departamento',
+    elm_ma_cod: 'Marca',
+    elm_categoria: 'Categoria',
+    elm_cod_tp_elemento: 'Tipo de elemento',
+    elm_existencia: 'Existencia',
+    elm_observacion: 'Observación',
+    elm_sugerencia: 'Sugerencia',
+  },
+  inputsOptionals: ['elm_observacion', 'elm_sugerencia', 'descripcion_movimiento', 'elm_cod'],
 };
-
-// Keys de los campos opcionales del formulario de editar.
-export const opcionalFielLabelsEditar = [
-  'elm_observacion',
-  'elm_sugerencia',
-  'descripcion_movimiento',
-  'elm_cod',
-];
-
-// Keys de los campos opcionales del formulario de registrar
-export const opcionalFielLabelsRegistrar = [
-  'elm_observacion',
-  'elm_sugerencia',
-  'elm_categoria',
-  'elm_ma_cod',
-];
 
 export const urlModulo = 'dashboard.php?modulo=Elementos&controlador=Elementos&function=';
 export const urlModuloService =

@@ -55,7 +55,6 @@ Listado de TODOS generales y específicos por cada módulo.
 - [ ] Eliminar alertas de materialize y crear las alertas propias
 - [ ] Buscar una forma de como implementar una forma de renderizar solamente los botones de accion que el usuario solamente tiene permisos.
 - [X] Crear funcionalidad para ejecutar la paginacion de manera dinamica, ya se hizo su renderizado, ahora se ejecutara su renderizado desde la clase propia.
-
 - [X] Arreglar palabras reservada para el levantamiento de la aplicación en linux
 - [X] adicionar el tag de cuando se entrego el producto a la entidad de formación + tabla para visualizar la versión entregada.
 - [X] Arreglar rutas para verificar el correcto funcionamiento del sistema como la re direccionamiento al login, o a otros módulos de acceso.
@@ -114,8 +113,33 @@ Listado de TODOS generales y específicos por cada módulo.
     ')])->from('areas')->orderBy('ar_cod', 'ASC')->get();
   ```
 
+- [ ] Crud general: implementar la funcionalidad que me permite implementar un doble orderby
+
+  ```php
+  public function orderBy(string $campo = "", bool $ASC = true)
+  {
+    $campoValido = "";
+    if (empty($campo)) {
+      $campoValido = $this->id;
+    } else {
+      $campoValido = $campo;
+    }
+
+    // Function para definir el orden del campo, como parámetro se recomienda enviar el index de la tabla, por defecto, asigna el id.
+
+    if (in_array($campo, $this->campos)) {
+      $campoValido = $campo;
+    }
+    $ASC = ($ASC) ? 'ASC' : 'DESC';
+    $this->sql .= " ORDER BY {$campoValido} $ASC";
+    return $this;
+  }
+  ```
+
 - [X] Fix: implementar la pagina actual del usuario si esta no es par o impar
 - [x] Hotfix: arreglar el bug del selector en el modulo **usuarios** en la funcionalidad asignar rol, al dar click, y cerrar, se vuelve a crear los roles, esto genera duplicidades
+- [ ] FEATURE: Buscar como implementar el evitar el doble click en los eventos listeners
+- [ ] Implementar distinc en el query builder
 
 ## Específicos
 

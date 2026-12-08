@@ -33,7 +33,7 @@ export class Render {
    * @param {Object.<string, string>} [customText={}] - objeto clave valor que contiene el campo que queremos personalizar, ejemplo = tp_status, usamos ese campo para validar su existencia y colocar en texto si esta habilitado o inhabilitado.
    * @returns {Promise<void>} No retorna nada
    */
-  async renderData({
+  renderData({
     bodyTbl = null,
     headerTable = null,
     id = '',
@@ -53,16 +53,20 @@ export class Render {
         footer: footer,
       };
 
+      console.log(params);
+      console.log(params.buttons);
+
       // validamos que el objeto no tenga nada, si tiene algo, se aplica un spread para renderizar los datos con los botones de accion
-      if (Object.entries(buttons).length != 0) {
-        this.#objBotones = { ...buttons };
+      if (Object.keys(buttons).length != 0) {
+        this.#objBotones = { ...params.buttons };
       }
+      console.log(this.#objBotones);
+      // console.log(Object.keys(buttons).length != 0);
 
       let fragmentBody = document.createDocumentFragment();
-      this.#data = { ...data };
-      this.objRenderData = params;
-      bodyTbl.innerHTML = '';
-      data.forEach((element) => {
+      this.#data = { ...params.data };
+      params.bodyTbl.innerHTML = '';
+      params.data.forEach((element) => {
         let tr = document.createElement('tr');
         let tdItem = null;
         let buttons = null;
@@ -85,6 +89,7 @@ export class Render {
         fragmentBody.appendChild(tr);
       });
       bodyTbl.appendChild(fragmentBody);
+
       // buscar de la tabla extraer el header para conocer la cantidad de columnas y de ahi capturar la data.
     } catch (error) {
       console.error(error);
@@ -100,8 +105,9 @@ export class Render {
    */
   createButtons(idRow = '', fullRow = {}) {
     let tdOptions = document.createElement('td');
-    // console.log(this.#objBotones);
     for (const [key, value] of Object.entries(this.#objBotones)) {
+      console.log(key);
+      console.log(value);
       let buttons = createBtn(key);
 
       // validamos si el value es una function o en su defecto solo texto, si es una function, ejecutar.
@@ -142,7 +148,6 @@ export class Render {
   renderPaginate(dataPaginate = {}, selector = null) {
     // RE asigno la propiedad antes de renderizar para mantener al dia los datos de la paginacion, esto para no generar errores en el volcado de datos, No borrar, es importante.
     this.#dataPaginate = dataPaginate;
-
     selector.innerHTML = '';
     const fragmentContainer = document.createDocumentFragment();
     const tr = document.createElement('tr');
@@ -364,7 +369,7 @@ export class Render {
 
         // asigno la pagina seleccionada a la propiedad porque la vamos a re usar en el renderPaginate para pintar la pagina seleccionada
         this.#actualPage = actualPageData;
-        await callback({ pagina: this.#actualPage });
+        await callback({ pagina: this.actualPage });
         return;
       }
 
@@ -377,7 +382,6 @@ export class Render {
           if (this.actualPage === 1) return;
           // re asignamos la pagina recibida por la peticion para asi reducir el valor y re enviar la peticion con la pagina anterior.
           this.actualPage = this.#dataPaginate.paginaActual;
-
           this.actualPage--;
 
           if (this.actualPage < 1) {
@@ -393,7 +397,7 @@ export class Render {
             this.actualPage = this.#dataPaginate.cantidadPaginas;
           }
         }
-
+        console.log(f.target);
         // ejecutamos funcion que recibimos por parametro
         await callback({ pagina: this.actualPage });
       }

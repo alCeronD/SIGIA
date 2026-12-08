@@ -97,7 +97,7 @@
 
                 <div class="tipoElemento">
                     <div class="radioTpElemento">
-                        <label for="selectTpElemento">Tipo Elemento:</label>
+                        <label for="selectTpElemento">Tipo Elemento: *</label>
                         <div class="checkboxDevolutivo">
                             <p>
                                 <label>

@@ -194,7 +194,7 @@ class ElementosController implements CrudInterface
                 'elm_placa' => "{$searchPlaca}%"
             ];
             $countPlacas = $this->Elementos
-                ->select(["COUNT(elm_placa)"])
+                ->select(["COUNT(DISTINCT elm_placa)"])
                 ->from()
                 ->where(['elm_placa', 'LIKE', $searchPlaca])
                 ->prepareSql($countPlacasPrepare)
@@ -206,7 +206,7 @@ class ElementosController implements CrudInterface
             $countPlacasPrepare[CR_DATA]['offset'] =  $dataPaginate[CR_OFFSET];
 
             // consulta
-            $resultSearchPlaca = $this->Elementos->select(['elm_placa'])
+            $resultSearchPlaca = $this->Elementos->select(['DISTINCT elm_placa'])
                 ->from()
                 ->where(['elm_placa', 'LIKE', $searchPlaca])
                 ->orderBy('elm_placa')
@@ -224,8 +224,6 @@ class ElementosController implements CrudInterface
                     CR_DATA => $resultSearchPlaca
                 ]);
             }
-
-            // consulta
         } catch (\Exception $th) {
             Response::responseRequest($th->getCode(), false, $th->getMessage());
         }
@@ -284,7 +282,6 @@ class ElementosController implements CrudInterface
                 Response::responseRequest($dataResponse[CR_CODE_RESPONSE], false, $dataResponse[CR_MESSAGE], []);
                 return;
             }
-
 
             Response::responseRequest(HttpStatus::CREATED, true, ELM_MSG_CREATED);
         } catch (\Exception $th) {

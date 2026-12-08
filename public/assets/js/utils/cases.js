@@ -504,7 +504,7 @@ export const createCheckboxGeneric = ({
  * @param {Object} params
  * @param {FormData} params.formData - Instancia de FormData del formulario
  * @param {string[]} [params.optionalFields=[]] - Nombres (name) de campos opcionales
- * @param {Object<string, string>} [params.mapForm={}] - Diccionario { nameCampo: "Etiqueta visible" }
+ * @param {Object<string, string>} [params.mapForm={}] - Diccionario con todos los campos del formulario a validar { nameCampo: "Etiqueta visible" }
  * @returns {boolean}
  */
 export const validateFormData = ({ formData = null, optionalFields = [], mapForm = {} } = {}) => {
@@ -517,8 +517,8 @@ export const validateFormData = ({ formData = null, optionalFields = [], mapForm
     const isEmpty = !value || value.toString().trim() === '';
     // pasamos por referencia los valores opcionales.
     const camposOpcionales = optionalFields;
+    console.log(camposOpcionales);
     if (isEmpty && !camposOpcionales.includes(key)) {
-      console.log(mapForm[key]);
       initAlert(`El campo "${mapForm[key]}" debe ser diligenciado`, 'info');
       return false;
     }

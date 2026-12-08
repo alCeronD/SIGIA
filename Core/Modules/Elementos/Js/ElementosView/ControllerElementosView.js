@@ -12,6 +12,7 @@ import {
   initAlert,
   mostrarConfirmacion,
   openModal,
+  validateFormData,
 } from '../../../../../public/assets/js/utils/index.js';
 import { ApiElementosView } from './ApiElementosView.js';
 import {
@@ -24,6 +25,7 @@ import {
 import {
   buttons,
   estadoFiltros,
+  fieldLabelsStore,
   filtroTipo,
   formsAddElement,
   inputBusqueda,
@@ -97,6 +99,7 @@ export class ElementosViewController {
         ...this.#objSearch,
         ...search,
       };
+
       const responseData = await this.#Api.getElementos(this.#objSearch);
 
       // asignamos las propiedades de la paginacion al objeto
@@ -106,13 +109,15 @@ export class ElementosViewController {
         paginaActual: responseData.data.paginaActual,
         cantidadPaginas: responseData.data.cantidadPaginas,
       };
+      this.#dataPaginate = dataPaginate;
 
       this.#Render.renderData({
         bodyTbl: tableElements.tbody,
         headerTable: tableElements.header,
+        footer: tableElements.footer,
         data: responseData.data.data,
       });
-      this.#dataPaginate = dataPaginate;
+
       this.#Render.renderPaginate(this.#dataPaginate, tableElements.footer);
     } catch (error) {
       console.error(error.message);
@@ -213,7 +218,6 @@ export class ElementosViewController {
       e.stopPropagation();
       e.preventDefault();
 
-      // const selectedOption = e.target.options[e.target.selectedIndex].value.toLowerCase();
       const selectedOption = e.target.options[e.target.selectedIndex].label.toLowerCase();
       if ([typeElements.dev, typeElements.consu].includes(selectedOption)) {
         setEstadoFiltro('tipo', selectedOption, estadoFiltros);
@@ -242,6 +246,8 @@ export class ElementosViewController {
           elmPlaca: formsAddElement.inputs.inputPlaca,
           elmSerie: formsAddElement.inputs.inputSerie,
           tbodyPlacaResult: formsAddElement.tables.tbodyPlacaResult,
+          tHeaderPlacaResult: formsAddElement.tables.tHeaderPlacaResult,
+          tfooterPlacaResult: formsAddElement.tables.tFooterPlacaResult,
         });
       });
     });
@@ -331,7 +337,7 @@ export class ElementosViewController {
       let placa = e.target.value;
 
       if (!Validator.validateRule({ value: placa, rule: 'placa' })) {
-        initAlert('Solo se permiten 15 caracteres como maximo y no se permiten letras.', 'warning');
+        initAlert('Solo se permiten 15 caracteres como máximo y no se permiten letras.', 'warning');
         e.target.value = '';
         return;
       }
@@ -349,6 +355,7 @@ export class ElementosViewController {
     const responseResultSearchPlaca = await this.#Api.searchPlaca(dataSearchPlaca);
     if (Object.values(responseResultSearchPlaca.data.data).length === 0) {
       formsAddElement.tables.tbodyPlacaResult.textContent = 'No hay coincidencias encontradas';
+      formsAddElement.tables.tFooterPlacaResult.textContent = '';
       return;
     }
     const buttonsAssoc = {
@@ -381,6 +388,8 @@ export class ElementosViewController {
       cantidadPaginas: responseResultSearchPlaca.data.cantidadPaginas,
     };
 
+    // antes de renderizar la pagina, debemos de limpiar el objeto de la paginacion
+    this.#dataPaginate = {};
     this.#Render.renderPaginate(dataPaginate, formsAddElement.tables.tFooterPlacaResult);
   }
 
@@ -419,13 +428,15 @@ export class ElementosViewController {
     });
 
     closeModal(modals.addElement, buttons.btnCloseModalAddElement, () => {
+      this.#currentSearchPlaca = {};
+      this.#resetProperties(); //Eliminamos los botones de la clase render cuando cerremos el modal para evitar que se rendericen en la tabla principal de elementos
       resetFormAddElement(modals.addElement);
     });
   }
 
   /** Limpieza de las propiedades de los botones establecidos, esto para que no se rendericen en el lugar incorrecto */
   #resetProperties() {
-    this.#Render.objBotones = {}; //accedemos a la propiedad de la clase render, esta propiedad es una propiedad privada de la clase, usamos el setter para ajustar.
+    this.#Render.objBotones = {}; //accedemos a la propiedad de la clase render, esta propiedad es una propiedad privada de la clase, usamos el setter para limpiar los botones.
     // this.#Render.objRenderData = {};
   }
 
@@ -452,6 +463,16 @@ export class ElementosViewController {
         return;
       }
 
+      if (
+        !validateFormData({
+          formData: formElements,
+          optionalFields: fieldLabelsStore.inputsOptionals,
+          mapForm: fieldLabelsStore.inputs,
+        })
+      ) {
+        return;
+      }
+
       // Valido la disponibilidad y niego en caso de que el elemento ya este en la bd.
       const isDisponibleSerie = await this.#Api.isSerieAvailable({
         elm_serie: dataObj.elm_serie,
@@ -461,6 +482,7 @@ export class ElementosViewController {
         initAlert(isDisponibleSerie.message, 'info');
         return;
       }
+
       mostrarConfirmacion(
         'Registrar elemento',
         '¿Estás seguro de registrar este elemento?',
@@ -521,6 +543,10 @@ export class ElementosViewController {
 
   get dataPaginate() {
     return this.#dataPaginate;
+  }
+
+  set currentSearchPlaca(searchPlaca) {
+    this.#currentSearchPlaca = searchPlaca;
   }
 
   get currentSearchPlaca() {
