@@ -111,11 +111,14 @@ export class ElementosViewController {
       };
       this.#dataPaginate = dataPaginate;
 
+      // implementamos los botones de accion a cada registro y enviamos a renderizar
+      const data = this.#setBtnsOnDataElements(responseData.data.data);
+
       this.#Render.renderData({
         bodyTbl: tableElements.tbody,
         headerTable: tableElements.header,
         footer: tableElements.footer,
-        data: responseData.data.data,
+        data: data,
       });
 
       this.#Render.renderPaginate(this.#dataPaginate, tableElements.footer);
@@ -131,6 +134,114 @@ export class ElementosViewController {
     this.#Render.executePaginate(tableElements.footer, (pageParams = {}) =>
       this.render({ ...this.#objSearch, ...pageParams })
     );
+  }
+
+  /**
+   * Funcion auxiliar para crear los botones y guardarlos en cada registro según su tipo de elemento, siendo devolutivo o consumible
+   *
+   * @param {{}} [data={}]
+   * @returns {*}
+   */
+  #setBtnsOnDataElements(data = {}) {
+    const newData = data.map((dta) => {
+      let buttons = {
+        btnInfo: {
+          value: (row, button) => {
+            button.setAttribute('data-id', `${row.ca_cod}`);
+            button.setAttribute('data-nombre', `${row.ca_nombre}`);
+            button.setAttribute('data-desc', `${row.ca_descripcion}`);
+            addClassItem(button, { btnCategoria: 'btnCategoria' });
+
+            let iconEditar = createI('border_color');
+            button.appendChild(iconEditar);
+            addClassItem(button, {
+              btn: 'btn',
+              waves: 'waves-effect',
+              hoover: 'waves-yellow',
+              cyan: 'cyan', //button color.
+            });
+          },
+          key: 'btnEdit',
+          action: (id, row) => this.#showInfo(id, row),
+        },
+        btnEdit: {
+          value: (row, button) => {
+            button.setAttribute('data-id', `${row.ca_cod}`);
+            button.setAttribute('data-nombre', `${row.ca_nombre}`);
+            button.setAttribute('data-desc', `${row.ca_descripcion}`);
+            addClassItem(button, { btnCategoria: 'btnCategoria' });
+
+            let iconEditar = createI('border_color');
+            button.appendChild(iconEditar);
+            addClassItem(button, {
+              btn: 'btn',
+              waves: 'waves-effect',
+              hoover: 'waves-yellow',
+              cyan: 'cyan', //button color.
+            });
+          },
+          key: 'btnEdit',
+          action: (id, row) => this.#editElement(id, row),
+        },
+        btnDelete: {
+          value: (row, button) => {
+            button.setAttribute('type', 'button');
+            button.setAttribute('data-id', `${row.ca_cod}`);
+            button.setAttribute('class', 'btnStatus');
+            addClassItem(button, { btnCategoria: 'btnCategoria' });
+            let iconStatus = null;
+            let propertiesButton = null;
+            propertiesButton = { btn: 'btn', waves: 'waves-red', red: 'red' };
+            iconStatus = createI('delete_forever');
+            addClassItem(button, propertiesButton);
+            button.appendChild(iconStatus);
+          },
+          key: 'btnDelete',
+          action: (id, fullRow) => this.#deleteElement(id, fullRow),
+        },
+        btnChangeStatus: {
+          value: (fullRow, button) => {
+            button.setAttribute('type', 'button');
+            button.setAttribute('class', 'btnStatus');
+            addClassItem(button, { btnArea: 'btbChangeStatus' });
+            let iconStatus = null;
+            let propertiesButton = null;
+            if (fullRow.estadoElemento === 'Activo') {
+              propertiesButton = { btn: 'btn', waves: 'waves-orange', orange: 'orange' };
+              iconStatus = createI('clear');
+            } else {
+              propertiesButton = { btn: 'btn', waves: 'waves-green', green: 'green' };
+              iconStatus = createI('check');
+            }
+
+            addClassItem(button, propertiesButton);
+            button.appendChild(iconStatus);
+          },
+          key: 'btnChangeStatus',
+          action: (id, fullRow) => this.#changeStatusElement(id, fullRow),
+        },
+      };
+      if (dta.tipoElemento === 'Consumible') {
+        buttons.btnOrder = {
+          value: (idRow, button) => {
+            button.setAttribute('class', 'btnOrder');
+            let iconStatus = null;
+            let propertiesButton = null;
+            propertiesButton = { btn: 'btn', waves: 'waves-blue', blue: 'blue' };
+            iconStatus = createI('delete_forever');
+            addClassItem(button, propertiesButton);
+            button.appendChild(iconStatus);
+          },
+          key: 'btnOrder',
+          action: (id, idRow) => this.#createOrder(id, idRow),
+        };
+      }
+      return {
+        ...dta,
+        actionButtons: buttons,
+      };
+    });
+    return newData;
   }
 
   /** funcionalidad privada (#) para renderizar los selectores en los campos select de area, marca, categoria */
@@ -434,10 +545,36 @@ export class ElementosViewController {
     });
   }
 
-  /** Limpieza de las propiedades de los botones establecidos, esto para que no se rendericen en el lugar incorrecto */
-  #resetProperties() {
-    this.#Render.objBotones = {}; //accedemos a la propiedad de la clase render, esta propiedad es una propiedad privada de la clase, usamos el setter para limpiar los botones.
-    // this.#Render.objRenderData = {};
+  // BOTONES DE ACCIONES DEL SISTEMA
+
+  /** Mostrar informacion del elemento */
+  #showInfo(id, row) {
+    console.log(id, row);
+  }
+
+  /** Editar elemento */
+  #editElement(id, row) {
+    console.log(id, row);
+  }
+
+  /** Cambiar estado del elemento */
+  #changeStatusElement(id, fullRow) {
+    console.log(id, fullRow);
+  }
+
+  /** Eliminar de la base de datos */
+  #deleteElement(id, fullRow) {
+    console.log(id, fullRow);
+  }
+
+  /**
+   * Agregar existencias para los elementos consumibles
+   *
+   * @param {*} id
+   * @param {*} fullRow
+   */
+  #createOrder(id, fullRow) {
+    console.log(id, fullRow);
   }
 
   /** Crear elemento */
@@ -512,6 +649,8 @@ export class ElementosViewController {
     });
   }
 
+  // FIN BOTONES DE ACCIONES DEL SISTEMA
+
   /** Funcion auxiliar para enviar los datos a la api para su respectiva creacion de elemento */
   async #storeAddElement(dataOjb = {}) {
     try {
@@ -527,6 +666,12 @@ export class ElementosViewController {
         message: error.message,
       };
     }
+  }
+
+  /** Limpieza de las propiedades de los botones establecidos, esto para que no se rendericen en el lugar incorrecto */
+  #resetProperties() {
+    this.#Render.objBotones = {}; //accedemos a la propiedad de la clase render, esta propiedad es una propiedad privada de la clase, usamos el setter para limpiar los botones.
+    // this.#Render.objRenderData = {};
   }
 
   set objSearch(data) {

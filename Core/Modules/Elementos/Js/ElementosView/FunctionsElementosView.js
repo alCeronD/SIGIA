@@ -1,4 +1,8 @@
-import { InitComponents } from '../../../../../public/assets/js/utils/index.js';
+import {
+  addClassItem,
+  createI,
+  InitComponents,
+} from '../../../../../public/assets/js/utils/index.js';
 
 /**
  * Alterna el modo de captura de la placa en el formulario de registro de elementos,

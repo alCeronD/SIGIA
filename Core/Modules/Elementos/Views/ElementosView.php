@@ -42,7 +42,7 @@
                         <th id="tipoElemento">Tipo de Elemento</th>
                         <th id="estadoElemento">Estado</th>
                         <th id="nombreArea">Área</th>
-                        <th id="">Acciones</th>
+                        <th id="actionButtons">Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="tbodyElements">

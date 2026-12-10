@@ -53,15 +53,10 @@ export class Render {
         footer: footer,
       };
 
-      console.log(params);
-      console.log(params.buttons);
-
       // validamos que el objeto no tenga nada, si tiene algo, se aplica un spread para renderizar los datos con los botones de accion
       if (Object.keys(buttons).length != 0) {
         this.#objBotones = { ...params.buttons };
       }
-      console.log(this.#objBotones);
-      // console.log(Object.keys(buttons).length != 0);
 
       let fragmentBody = document.createDocumentFragment();
       this.#data = { ...params.data };
@@ -75,15 +70,21 @@ export class Render {
         for (const [clave, valor] of Object.entries(itemElement)) {
           // uso el encadenamiento opcional, si no encuentra nada, devuelve undefined.
           const thElement = headerTable?.querySelector(`#${clave}`)?.getAttribute('id');
-
           // vamos a renderizar solo lo que esta en la tabla con sus respectivos ids validanto que el id de los encabezados sean iguales a las claves de la data a renderizar
           if (thElement === clave) {
             tdItem = document.createElement('td');
+
             tdItem.innerText = valor;
+            // validamos si el valor es un objeto, esto significa que dentro de la variable data se encuentran los botones asignados para cada registro, asi que solamente implementamos un spread a la propiedad de los botones y aplicamos un continue para que este no renderice otro elemento, solo aplica cuando hay objetos con propiedades de botones.
+            if (typeof valor === 'object') {
+              this.#objBotones = { ...valor };
+              continue;
+            }
             // Aca tiene que ir la opcion de los botones.
             tr.append(tdItem);
           }
         }
+
         buttons = this.createButtons(idRow, element);
         tr.append(buttons);
         fragmentBody.appendChild(tr);
@@ -106,10 +107,7 @@ export class Render {
   createButtons(idRow = '', fullRow = {}) {
     let tdOptions = document.createElement('td');
     for (const [key, value] of Object.entries(this.#objBotones)) {
-      console.log(key);
-      console.log(value);
       let buttons = createBtn(key);
-
       // validamos si el value es una function o en su defecto solo texto, si es una function, ejecutar.
       if (typeof value.value === 'function') {
         /**
@@ -397,7 +395,6 @@ export class Render {
             this.actualPage = this.#dataPaginate.cantidadPaginas;
           }
         }
-        console.log(f.target);
         // ejecutamos funcion que recibimos por parametro
         await callback({ pagina: this.actualPage });
       }

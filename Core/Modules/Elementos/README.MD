@@ -41,6 +41,11 @@
 - [X] Implementar vista inicial y re direccionamiento a las vistas iniciales
 - [ ] Transformar el archivo elementos.js en controlador para acceder a las diferentes funcionalidades
 - [ ] Implementar acceso a las auditorias del modulo
+- [ ] Implementar botones de accion
+  - [ ] boton editar
+  - [ ] boton informacion
+  - [ ] boton editar existencia (solo para consumibles)
+  - [ ] boton habilitar/inhabilitar
 - [ ] Re factorizar todo el controlador y modelo de las transacciones del modulo elementos.
   - [x] Implementar getdata y acceso a la carpeta services de los diferentes modulos como categorias, marcas, departamentos.
   - [x] Renderizar marcas, areas, categorias en los selectores del formulario
