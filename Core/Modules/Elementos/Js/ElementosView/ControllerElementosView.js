@@ -27,6 +27,7 @@ import {
   estadoFiltros,
   fieldLabelsStore,
   filtroTipo,
+  formChangeStatus,
   formsAddElement,
   inputBusqueda,
   modals,
@@ -40,6 +41,7 @@ export class ElementosViewController {
   #Api = new ApiElementosView();
   #Areas = {};
   #Categorias = {};
+  #EstadosElementos = {};
   #Marcas = {};
   #objSearch = {}; //objeto para guardar propiedades acerca de los filtros de busqueda.
   #dataPaginate = {};
@@ -53,6 +55,7 @@ export class ElementosViewController {
     await this.loadDependencies();
     this.render();
     this.#renderSelectsFromAddElement();
+    this.#renderSelectFromChangeStatus();
     this.#initBinds(); //inicializador de listeners
   }
 
@@ -67,6 +70,7 @@ export class ElementosViewController {
       const areas = StorageHelper.getValue('areas');
       const marcas = StorageHelper.getValue('marcas');
       const categorias = StorageHelper.getValue('categorias');
+      const estadosElementos = StorageHelper.getValue('estadosElementos');
       if (!areas) {
         this.#Areas = await this.#Api.getAreas();
         StorageHelper.addValue({ key: 'areas', item: JSON.stringify(this.#Areas.data) });
@@ -79,6 +83,14 @@ export class ElementosViewController {
       if (!categorias) {
         this.#Categorias = await this.#Api.getCategorias();
         StorageHelper.addValue({ key: 'categorias', item: JSON.stringify(this.#Categorias.data) });
+      }
+
+      if (!estadosElementos) {
+        this.#EstadosElementos = await this.#Api.getEstados();
+        StorageHelper.addValue({
+          key: 'estadosElementos',
+          item: JSON.stringify(this.#EstadosElementos.data),
+        });
       }
     } catch (error) {
       // devolver un mensaje de error en los datos.
@@ -186,9 +198,9 @@ export class ElementosViewController {
         btnDelete: {
           value: (row, button) => {
             button.setAttribute('type', 'button');
-            button.setAttribute('data-id', `${row.ca_cod}`);
+            button.setAttribute('data-id', `${row.codigoElemento}`);
             button.setAttribute('class', 'btnStatus');
-            addClassItem(button, { btnCategoria: 'btnCategoria' });
+            addClassItem(button, { btnDelete: 'btnDelete' });
             let iconStatus = null;
             let propertiesButton = null;
             propertiesButton = { btn: 'btn', waves: 'waves-red', red: 'red' };
@@ -203,10 +215,10 @@ export class ElementosViewController {
           value: (fullRow, button) => {
             button.setAttribute('type', 'button');
             button.setAttribute('class', 'btnStatus');
-            addClassItem(button, { btnArea: 'btbChangeStatus' });
+            addClassItem(button, { btnChangeStatus: 'btnChangeStatus' });
             let iconStatus = null;
             let propertiesButton = null;
-            if (fullRow.estadoElemento === 'Activo') {
+            if (fullRow.estadoElemento === 'Disponible') {
               propertiesButton = { btn: 'btn', waves: 'waves-orange', orange: 'orange' };
               iconStatus = createI('clear');
             } else {
@@ -227,8 +239,8 @@ export class ElementosViewController {
             button.setAttribute('class', 'btnOrder');
             let iconStatus = null;
             let propertiesButton = null;
-            propertiesButton = { btn: 'btn', waves: 'waves-blue', blue: 'blue' };
-            iconStatus = createI('delete_forever');
+            propertiesButton = { btn: 'btn', waves: 'waves-gray', gray: 'gray' };
+            iconStatus = createI('receipt');
             addClassItem(button, propertiesButton);
             button.appendChild(iconStatus);
           },
@@ -297,6 +309,27 @@ export class ElementosViewController {
     InitComponents.initSelect();
   }
 
+  #renderSelectFromChangeStatus() {
+    const estados = StorageHelper.getParsedValue({ key: 'estadosElementos' });
+
+    const estadosFormateados = estados.reduce((acc, item) => {
+      acc[item.est_el_cod] = item.est_nombre;
+      return acc;
+    }, {});
+
+    const nameEstado = 'elm_cod_estado';
+    this.#Render.renderSelects({
+      container: formChangeStatus.divs.estados,
+      data: estadosFormateados,
+      id: 'selectEstadosElementos',
+      textLabel: 'Estados del elemento',
+      textOption: 'Seleccione una opcion',
+      name: nameEstado,
+    });
+
+    InitComponents.initSelect();
+  }
+
   // funcionalidad para dar inicio a los listeners
   #initBinds() {
     this.#bindSearchElement();
@@ -306,8 +339,10 @@ export class ElementosViewController {
     this.#bindSearchPlaca();
     this.#bindPaginateSearchPlaca();
     this.#bindsCloseOpenModalAddElement();
+    this.#bindCloseModalChangeStatus();
     this.#bindChangeListeners();
     this.#submitFormAddElement();
+    this.#submitFormChangeStatus();
   }
 
   /** Listener para buscar un elemento */
@@ -545,6 +580,11 @@ export class ElementosViewController {
     });
   }
 
+  // cerrar el modal de cambiar elemento
+  #bindCloseModalChangeStatus() {
+    closeModal(modals.changeStatus, buttons.btnCloseModalChangeStatus, () => {});
+  }
+
   // BOTONES DE ACCIONES DEL SISTEMA
 
   /** Mostrar informacion del elemento */
@@ -559,7 +599,12 @@ export class ElementosViewController {
 
   /** Cambiar estado del elemento */
   #changeStatusElement(id, fullRow) {
-    console.log(id, fullRow);
+    let codigoElemento = fullRow.codigoElemento;
+    formChangeStatus.inputs.codigoElementoHidden.value = codigoElemento;
+    // abrir el modal y renderizar los selectores.
+    this.#renderSelectFromChangeStatus();
+    openModal(modals.changeStatus);
+    // enviar formulario
   }
 
   /** Eliminar de la base de datos */
@@ -576,6 +621,8 @@ export class ElementosViewController {
   #createOrder(id, fullRow) {
     console.log(id, fullRow);
   }
+
+  // FIN BOTONES DE ACCIONES DEL SISTEMA
 
   /** Crear elemento */
   #submitFormAddElement() {
@@ -649,7 +696,56 @@ export class ElementosViewController {
     });
   }
 
-  // FIN BOTONES DE ACCIONES DEL SISTEMA
+  /** Cambiar el estado del elemento */
+  #submitFormChangeStatus() {
+    formChangeStatus.formulario.addEventListener('submit', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const formData = new FormData(e.target);
+      const dataForm = Object.fromEntries(formData);
+
+      // validamos si esta vacio el objeto.
+      if (Object.keys(dataForm).length === 0) {
+        initAlert('datos vacios', 'info');
+        return;
+      }
+      try {
+        mostrarConfirmacion(
+          'Cambiar el estado',
+          '¿Esta seguro de cambiar el estado a este elemento?',
+          async (response) => {
+            if (!response) {
+              initAlert('Proceso cancelado', 'info', toastOptions);
+              return;
+            }
+
+            try {
+              let responseInhabilitar = await this.#Api.changeStatus(dataForm);
+
+              if (!responseInhabilitar.status) {
+                initAlert(responseInhabilitar.message, 'error');
+                return;
+              }
+
+              let messageData = responseInhabilitar.message;
+
+              initAlert(messageData, 'success');
+              modals.changeStatus.style.display = 'none';
+              this.render();
+              return;
+            } catch (error) {
+              initAlert(`${error.message}`, 'error');
+              throw new Error('Error al ejecutar proceso' + error);
+            }
+          }
+        );
+      } catch (error) {
+        initAlert(error.message, 'error');
+        return;
+      }
+    });
+  }
 
   /** Funcion auxiliar para enviar los datos a la api para su respectiva creacion de elemento */
   async #storeAddElement(dataOjb = {}) {

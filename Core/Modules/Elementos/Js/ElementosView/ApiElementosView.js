@@ -41,6 +41,17 @@ export class ApiElementosView {
     }
   }
 
+  async getEstados() {
+    try {
+      let estadosUrl =
+        'dashboard.php?modulo=Elementos&controlador=ServicesEstadosElementos&function=';
+      const responseEstados = this.#httpd.getData(`${estadosUrl}getData`, METHOD.GET);
+      return responseEstados;
+    } catch (error) {
+      return error.message;
+    }
+  }
+
   /**
    * obtener elementos paginados
    *
@@ -164,6 +175,23 @@ export class ApiElementosView {
         status: false,
         message: error.message,
       };
+    }
+  }
+
+  async changeStatus(objData) {
+    try {
+      const responseChangeStatus = await this.#httpd.sendData(
+        `${urlModulo}changeStatus`,
+        METHOD.PUT,
+        objData
+      );
+
+      return {
+        status: responseChangeStatus.status,
+        message: responseChangeStatus.message,
+      };
+    } catch (error) {
+      return error.message;
     }
   }
 }

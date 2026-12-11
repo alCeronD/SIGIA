@@ -396,10 +396,18 @@ class ElementosController implements CrudInterface
                 return isset($es['est_nombre']) && mb_strtolower(trim($es['est_nombre'])) === 'inhabilitado';
             }));
 
+            $estadoReservado = array_values(array_filter($estados, function ($es) {
+                return isset($es['est_nombre']) && mb_strtolower(trim($es['est_nombre'])) === 'reservado';
+            }));
+
             # 3.2 - VALIDAR Si el estado actual del elemento es prestado y lo vamos a inhabilitar, indicamos al usuario que no se puede inhabilitar el elemento hasta que este haya sido devuelto
             // si el estado actual es PRESTADO y el estado A CAMBIAR ES INHABILITAR entonces indicamos al usuario que no puedes inhabilitar un elemento que no esta en el almacen
             if ($estadoActual === $estadoPrestado[0]['est_el_cod'] && $estadoElemento === $estadoInhabilitado[0]['est_el_cod']) {
-                throw new Exception("Este elemento no puede inhabilitarse hasta que el elemento haya sido devuelto al almácen", HttpStatus::BAD_REQUEST);
+                throw new Exception("Este elemento no puede inhabilitarse hasta que haya sido devuelto al almácen", HttpStatus::BAD_REQUEST);
+            }
+            # 3.2 - validamos si el estado es RESERVADO, en caso de ser asi, notificar al usuario que no puede inhabilitarse
+            if ($estadoActual === $estadoReservado[0]['est_el_cod'] && $estadoElemento === $estadoInhabilitado[0]['est_el_cod']) {
+                throw new Exception("Este elemento no puede inhabilitarse hasta que su reserva haya sido procesada", HttpStatus::BAD_REQUEST);
             }
 
             # 4 - hacemos el cambio de estado

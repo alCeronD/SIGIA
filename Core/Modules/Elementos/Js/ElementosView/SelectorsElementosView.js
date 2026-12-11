@@ -77,6 +77,9 @@ export const buttons = {
   get btnCloseModalAddElement() {
     return document.querySelector('#cerrarModalRegistrar');
   },
+  get btnCloseModalChangeStatus() {
+    return document.querySelector('#cerrarModalChangeStatus');
+  },
 };
 
 export const closeButtons = {
@@ -219,10 +222,29 @@ export const formsAddElement = {
   },
 };
 
+export const formChangeStatus = {
+  get formulario() {
+    return document.querySelector('#changeStatusForm');
+  },
+  divs: {
+    get estados() {
+      return document.querySelector('.estados');
+    },
+  },
+  inputs: {
+    get codigoElementoHidden() {
+      return document.querySelector('#elm_cod');
+    },
+  },
+};
+
 export const formEditElement = {};
 
 export const modals = {
   get addElement() {
     return document.querySelector('#addElementModal');
+  },
+  get changeStatus() {
+    return document.querySelector('#modalChangeStatus');
   },
 };

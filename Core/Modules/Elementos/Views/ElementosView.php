@@ -68,6 +68,7 @@
 
 <?php
 require_once 'modalRegistrarElementos.php';
+require_once 'modalChangeStatus.php';
 // require_once 'modalEditarElemento.php';
 // require_once 'modalVerMas.php';
 // require_once 'modalAddExistencia.php';
