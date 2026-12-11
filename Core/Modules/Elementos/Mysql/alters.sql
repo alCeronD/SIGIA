@@ -17,3 +17,10 @@ ALTER TABLE `elementos` ADD INDEX (`elm_categoria`);
 -- foreign key entre la tabla categorias y elementos.
 ALTER TABLE `elementos`
 ADD CONSTRAINT fk_cod_categoria Foreign Key (elm_categoria) REFERENCES categorias (ca_id);
+
+-- alter table estados_estados elementos
+ALTER TABLE estados_elementos
+ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT 'fecha de creacion del estado';
+
+ALTER TABLE estados_elementos
+ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'fecha de cuando se actualizo el estado';

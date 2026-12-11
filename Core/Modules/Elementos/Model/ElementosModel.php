@@ -106,66 +106,7 @@ class ElementosModel extends Crud
     //     ];
     // }
 
-    // Alternar estado entre Disponible (1) e Inhabilitado (4)
-    /**
-     * Summary of toggleEstadoElemento cambiar el estado del elemento desde el modulo de ELEMENTOS.
-     * @param int $cod
-     * @param int $status
-     * @return array{message: string, status: bool|array{messsage: string, status: bool}|bool}
-     */
-    // public function toggleEstadoElemento(int $cod = 0, int $status = 0)
-    // {
-    //     $estadoDisponible = 1;
-    //     $estadoInhabilitado = 4;
 
-    //     $sql = "SELECT elm_cod_estado FROM elementos WHERE elm_cod = ?";
-    //     $stmt = $this->conn->prepare($sql);
-    //     if (!$stmt) {
-    //         return [
-    //             'messsage' => "error al preprar consulta " . $this->conn->error,
-    //             'status' => false
-    //         ];
-    //     }
-    //     $stmt->bind_param("i", $cod);
-    //     $stmt->execute();
-    //     $resultado = $stmt->get_result();
-
-    //     if ($fila = $resultado->fetch_assoc()) {
-    //         $estadoActual = (int) $fila['elm_cod_estado'];
-
-    //         if ($estadoActual === $estadoDisponible) {
-    //             $nuevoEstado = $estadoInhabilitado;
-    //         } elseif ($estadoActual === $estadoInhabilitado) {
-    //             $nuevoEstado = $estadoDisponible;
-    //         } else {
-    //             return [
-    //                 "message" => "estado no definido",
-    //                 "status" => false
-    //             ];
-    //         }
-
-    //         $sqlUpdate = "UPDATE elementos SET elm_cod_estado = ? WHERE elm_cod = ?";
-    //         $stmtUpdate = $this->conn->prepare($sqlUpdate);
-    //         if (!$stmtUpdate) {
-    //             return [
-    //                 "message" => "Error en prepare: " . $this->conn->error,
-    //                 "status" => false
-    //             ];
-    //         }
-    //         $stmtUpdate->bind_param("ii", $nuevoEstado, $cod);
-    //         if (!$stmtUpdate->execute()) {
-    //             return [
-    //                 'message' => "error al actualizar el registro" . $stmtUpdate->error,
-    //                 'status' => false
-    //             ];
-    //         }
-    //     }
-
-    //     return [
-    //         'message' => $nuevoEstado === 1 ? "elemento disponible" : "elemento inhabilitado",
-    //         'status' => true
-    //     ];
-    // }
 
     // Hace parte de lógica solicitud prestamo, con esta función se actualiza el estado de en reserva a cancelado.
     // public function actualizarEstadoElemento($id, $nuevo_estado)

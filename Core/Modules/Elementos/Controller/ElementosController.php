@@ -1,5 +1,7 @@
 <?php
 
+use function PHPUnit\Framework\throwException;
+
 require_once __DIR__ . '/../../../Helpers/Const.php';
 require_once __DIR__ . '/../../../Helpers/Autoload.php';
 require_once __DIR__ . '/../Const/ElementosConst.php';
@@ -330,35 +332,92 @@ class ElementosController implements CrudInterface
         }
     }
 
-    public function cambiarEstadoElemento(array $data = [])
+    /**
+     * Cambiar el estado del elemento
+     * Pasos
+     * 1 - traemos el estado actual del elemento.
+     * 2 - validamos si el estado recibido es correcto
+     * 3 - hacemos una consulta a la tabla estados de los elementos para validar si el estado actual existe en la tabla de la base de datos
+     * 4 - cambiamos el estado con el valor recibido desde el cliente
+     * @return void
+     */
+    public function changeStatus()
     {
         try {
-            validatePermisos('elementos', 'cambiarEstadoElemento');
-            if (!is_array($data)) throw new Exception("Tipo de dato recibido incorrecto");
+            header(CONTENT_TYPE);
+            $data = UtilsFunctions::returnGetDecode();
+            $EstadosElementos = new EstadosElementosModel();
+
             if (empty($data['elm_cod'])) throw new Exception("Código del elemento no debe estar vacio");
             if (empty($data['elm_cod_estado'])) throw new Exception("Estado recibido incorrecto");
 
+            $cod = null;
+            $estadoElemento = null;
             if (isset($data['elm_cod']) && isset($data['elm_cod_estado'])) {
                 $cod = (int) $data['elm_cod'];
-                $id = (int) $data['elm_cod_estado'];
-                $exito = $this->modeloElemento->toggleEstadoElemento($cod, $id);
-
-                if (!$exito) {
-                    Response::fail('Error al actualizar el elemento', $exito);
-                }
-                Response::success($exito['message'], $exito);
-            } else {
-                // en caso de quie no se mande ningun elemento, devolver respuesta.
-                return;
+                $estadoElemento = (int) $data['elm_cod_estado'];
             }
-        } catch (Exception $e) {
-            $result = [
-                'status' => false,
-                'message' => $e->getMessage(),
-                'data' => []
-            ];
 
-            Response::fail($result['message'], $result);
+            $dataPrepare[CR_DATA] = [
+                'elm_cod' => $data['elm_cod']
+            ];
+            # 1 - traer el estado actual del elemento
+            $responseEstado = $this->Elementos->select(['elm_cod_estado', 'elm_cod'])
+                ->from()
+                ->where(['elm_cod', '=', $data['elm_cod']])
+                ->prepareSql($dataPrepare)
+                ->get();
+
+            $estadoActual = $responseEstado[0]['elm_cod_estado'];
+
+            #2 - valido si el estado enviado por el cliente y el que tenemos en la base de datos relacionado con el codigo del elemento es el mismo, asi no hacemos ningun update, solamente retornamos.
+            if ($estadoElemento === $estadoActual) {
+                throw new Exception("El estado enviado ya esta asociado al elemento", HttpStatus::OK);
+            }
+
+            $estados = $EstadosElementos->select(['est_el_cod', 'est_nombre'])
+                ->from()
+                ->prepareSql()
+                ->get();
+            // extraemos los ids de los estados
+            $listadoDeEstados = array_column($estados, 'est_el_cod');
+
+            # 3 - valido si el estado actual esta en el listado de los estados_elementos
+            if (!in_array($estadoElemento, $listadoDeEstados)) {
+                throw new Exception("El estado enviado no esta disponible en el sistema", HttpStatus::BAD_REQUEST);
+            }
+
+            # 3.1 - valido si el estado del elemento es "prestado" para asi validar que no es posible realizar la actualizacion del estado del elemento.
+            $estadoPrestado = array_values(array_filter($estados, function ($es) {
+                return isset($es['est_nombre']) && mb_strtolower(trim($es['est_nombre'])) === 'prestado';
+            }));
+
+            $estadoInhabilitado = array_values(array_filter($estados, function ($es) {
+                return isset($es['est_nombre']) && mb_strtolower(trim($es['est_nombre'])) === 'inhabilitado';
+            }));
+
+            # 3.2 - VALIDAR Si el estado actual del elemento es prestado y lo vamos a inhabilitar, indicamos al usuario que no se puede inhabilitar el elemento hasta que este haya sido devuelto
+            // si el estado actual es PRESTADO y el estado A CAMBIAR ES INHABILITAR entonces indicamos al usuario que no puedes inhabilitar un elemento que no esta en el almacen
+            if ($estadoActual === $estadoPrestado[0]['est_el_cod'] && $estadoElemento === $estadoInhabilitado[0]['est_el_cod']) {
+                throw new Exception("Este elemento no puede inhabilitarse hasta que el elemento haya sido devuelto al almácen", HttpStatus::BAD_REQUEST);
+            }
+
+            # 4 - hacemos el cambio de estado
+            $dataPrepare[CR_DATA]['elm_cod_estado'] = $data['elm_cod_estado'];
+            $newStatus = $this->Elementos
+                ->update($data)
+                ->where(['elm_cod', '=', $cod])
+                ->prepareSql($dataPrepare)
+                ->get();
+
+            if (!$newStatus[CR_STATUS]) {
+                $errorDatabase = DatabaseHandler::validateResponse($newStatus);
+                throw new Exception($errorDatabase[CR_MESSAGE], $errorDatabase[CR_CODE_RESPONSE]);
+            }
+
+            Response::responseRequest(HttpStatus::OK, true, "Estado del elemento actualizado correctamente");
+        } catch (Exception $e) {
+            Response::responseRequest($e->getCode(), false, $e->getMessage());
         }
     }
 
@@ -493,11 +552,7 @@ class ElementosController implements CrudInterface
 //                     $elementosController->editarElemento($data);
 //                 }
 //                 break;
-//             case 'statusElement':
-//                 if (method_exists($elementosController, 'cambiarEstadoElemento')) {
-//                     $elementosController->cambiarEstadoElemento($data);
-//                 }
-//                 break;
+//
 //             case 'ChangeExistencia':
 //                 if (method_exists($elementosController, 'editarExistencia')) {
 //                     $elementosController->editarExistencia($data);

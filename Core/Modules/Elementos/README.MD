@@ -60,6 +60,8 @@
       - [x] validacion: validar campos obligatorios esten diligenciados
   - [ ] adicionar funcionalidad save
   - [ ] adicionar funcionalidad changeStatus
+    - [x] funcionalidad backend implementa
+    - [ ] frontend implementado
   - [ ] adicionar funcionalidad delete
 - [x] Ver si podemos acceder a las capas de servicio del modulo areas, categorias, marcas, etc.
 - [ ] buscar como evitamos el envio constante de peticiones con el evento onclick

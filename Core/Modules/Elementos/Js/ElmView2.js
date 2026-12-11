@@ -1,4 +1,3 @@
-// TODO: Depurar, este bloque del proyecto puede ser transladado a un archivo barril.
 import {
   addClassItem,
   closeModal,
@@ -74,46 +73,6 @@ let cantidadExistencia = null;
 // const elm_placa = document.querySelector('#elm_placa');
 // const elm_serie = document.querySelector('#elm_serie');
 
-// FUNCIÓN PARA RENDERIZAR Y VISUALIZAR LAS PLACAS EN EL REGISTRAR ELEMENTO.
-// function viewPlacaInputs(status = false) {
-//   if (!status) {
-//     // Placa nueva
-//     contentPlaca.style.display = 'flex';
-//     contentPlaca.style.flexDirection = 'column';
-//     inputPlaca.style.display = 'grid';
-//     inputSerie.style.display = 'grid';
-//     tablePlaca.style.display = 'none';
-//     // selectPlaca.style.display = 'none';
-//     placaAssocContent.style.display = 'none';
-//     // Elimino el atributo de la placa y de la serie asociada para evitar enviar campos vacios adicionales.
-//     // searchPlaca.removeAttribute('name');
-//     serialPlacaAssoc.removeAttribute('name');
-//     elm_placa.setAttribute('name', 'elm_placa');
-//     elm_serie.setAttribute('name', 'elm_serie');
-//     elm_placa.value = '';
-//     elm_serie.value = '';
-//   } else {
-//     // Asociar placa
-//     contentPlaca.style.display = 'none';
-//     inputPlaca.style.display = 'none';
-//     inputSerie.style.display = 'none';
-//     // selectPlaca.style.display = 'grid';
-//     serialPlacaAssoc.readOnly = true;
-//     tablePlaca.style.display = 'grid';
-//     placaAssocContent.style.display = 'grid';
-//     // Agrego el name a los atributos para enviarlos en caso de que el usuario requiera Adicionar una nueva placa.
-//     // searchPlaca.setAttribute('name', 'elm_placa');
-//     serialPlacaAssoc.setAttribute('name', 'elm_serie');
-//     elm_placa.removeAttribute('name');
-//     elm_serie.removeAttribute('name');
-//     elm_placa.value = '';
-//     elm_serie.value = '';
-//     // searchPlaca.value = '';
-//     serialPlacaAssoc.value = '';
-//     tbodyPlacaResult.innerHTML = '';
-//   }
-// }
-
 const contentPlacaEdit = document.querySelector('.contentPlacaEdit');
 // function viewTpElementoInputs(status = false) {
 //   // Inicializar select de unidad de medida
@@ -132,98 +91,7 @@ const contentPlacaEdit = document.querySelector('.contentPlacaEdit');
 //   M.FormSelect.init(undMedida);
 // }
 
-// function renderResultPlacas({ resultado = {}, status = false } = {}) {
-//   if (!status || !Array.isArray(resultado) || resultado.length === 0) {
-//     tbodyPlacaResult.innerHTML = 'No hay coincidencias.';
-//     return;
-//   }
-
-//   // Accedo a las series de la placa.
-//   const seriales = !resultado ? {} : resultado[0].seriales;
-//   const placa = resultado[0].elm_placa;
-
-//   let serialesDisponibles = '';
-
-//   if (!Array.isArray(seriales) || seriales.length === 0) {
-//     serialesDisponibles = 'No hay seriales disponibles. Crear nuevo.';
-//   } else {
-//     // Filtra seriales válidos
-//     const serialesValidos = seriales.filter((srl) => srl.serie && srl.serie.trim().length > 0);
-
-//     if (serialesValidos.length === 0) {
-//       serialesDisponibles = 'No hay seriales disponibles. Crear nuevo.';
-//     } else {
-//       serialesDisponibles = serialesValidos.map((srl) => srl.serie).join(', ');
-//     }
-//   }
-
-//   tbodyPlacaResult.innerHTML = '';
-//   let tr = document.createElement('tr');
-//   let tdCodigo = document.createElement('td');
-//   let tdAcciones = document.createElement('td');
-//   let tdSerial = document.createElement('td');
-//   let checkbox = createCheckbox(seriales, placa);
-
-//   tdAcciones.appendChild(checkbox);
-
-//   tr.appendChild(tdCodigo);
-//   tr.appendChild(tdSerial);
-//   tr.appendChild(tdAcciones);
-//   tdSerial.innerHTML = serialesDisponibles;
-//   tdCodigo.innerHTML = placa;
-//   tbodyPlacaResult.appendChild(tr);
-
-//   const checkboxPlacas = document.querySelectorAll('input[name="serialCheckbox"]');
-//   checkboxPlacas.forEach((checkPl) => {
-//     checkPl.addEventListener('change', (e) => {
-//       e.stopPropagation();
-//       if (e.target.checked) {
-//         let seriesCheckbox = JSON.parse(e.target.dataset.seriales);
-
-//         let placaCheckbox = JSON.parse(e.target.dataset.placa);
-
-//         if (seriesCheckbox.length === 0) {
-//           serialPlacaAssoc.value = placaCheckbox + '-1';
-//           return;
-//         }
-
-//         // Ordeno los objetos de menor a mayor, uso localCompare porque es un string, si fuese number, usaría Num
-//         seriesCheckbox.sort((a, b) => a.serie.localeCompare(b.serie));
-
-//         // Extraigo solo los valores que esten en la clave serie del objeto.
-//         let valSeries = seriesCheckbox.map((ser) => ser.serie);
-
-//         // Ordeno el resultado
-//         valSeries.sort();
-//         // Extraigo el último valor
-//         let ultimoValor = valSeries[valSeries.length - 1];
-//         // let serie = ultimoValor.slice(0, 4);
-//         // let codBasico = ultimoValor.indexOf(`${ultimoValor}"-"`);
-//         let codBasico = ultimoValor.indexOf('-');
-//         let serie = ultimoValor.slice(0, codBasico);
-//         let consecutivo = parseInt(ultimoValor.slice(codBasico + 1));
-//         consecutivo++;
-//         let newCod = serie + '-' + consecutivo;
-
-//         serialPlacaAssoc.value = newCod;
-//       } else {
-//         serialPlacaAssoc.value = '';
-//       }
-//     });
-//   });
-// }
-
 // Capturo todos los inputs con el name placaRadio
-// nuevaPlaca.forEach((inputRadio) => {
-//   inputRadio.addEventListener('change', (e) => {
-//     if (e.target.id === 'nuevaPlaca') {
-//       // Inputs para nueva placa
-//       viewPlacaInputs(false);
-//     } else if (e.target.id === 'selectPlaca') {
-//       viewPlacaInputs(true);
-//     }
-//   });
-// });
 
 // Capturo todos los inputs del tipo de elemento, siendo devolutivo o consumible
 // tpElemento.forEach((tpElement) => {
@@ -525,7 +393,6 @@ const respuestaPlaca = document.querySelector('#respuestaPlaca');
 //       respuestaPlaca.style.display = 'block';
 //       respuestaPlaca.innerText = validationRules.placa.message;
 //       serialPlacaAssoc.value = '';
-//       renderResultPlacas({ status: true });
 //       return;
 //     } else {
 //       respuestaPlaca.style.display = 'none';
@@ -533,16 +400,13 @@ const respuestaPlaca = document.querySelector('#respuestaPlaca');
 
 //     const resultado = placas.filter((pl) => String(pl.elm_placa) === filtro);
 
-//     if (resultado.length > 0) {
-//       renderResultPlacas({ resultado, status: true });
-//     } else {
-//       renderResultPlacas({ status: true });
+// if (resultado.lenght != 0) {
 //       serialPlacaAssoc.value = '';
-//     }
+// }
+
 //   } else {
 //     // Limpia mensaje si no hay suficientes caracteres
 //     respuestaPlaca.style.display = 'none';
-//     renderResultPlacas({ status: true });
 //     serialPlacaAssoc.value = '';
 //   }
 // });
